@@ -2,14 +2,17 @@ package com.adriaan.claudeusage.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adriaan.claudeusage.data.model.AlertSettings
 import com.adriaan.claudeusage.data.model.UsageData
 import com.adriaan.claudeusage.data.repository.UsageRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed class UiState {
@@ -33,6 +36,25 @@ class MainViewModel(private val repository: UsageRepository) : ViewModel() {
 
     private val _navEvents = MutableSharedFlow<NavEvent>()
     val navEvents: SharedFlow<NavEvent> = _navEvents.asSharedFlow()
+
+    val alertSettings: StateFlow<AlertSettings> = repository.alertManager.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AlertSettings())
+
+    fun saveAlertSettings(settings: AlertSettings) {
+        viewModelScope.launch {
+            repository.alertManager.saveSettings(settings)
+            recheckAlertsNow()
+        }
+    }
+
+    /** Re-run alerts against cached usage, e.g. after notification permission is granted. */
+    fun recheckAlerts() {
+        viewModelScope.launch { recheckAlertsNow() }
+    }
+
+    private suspend fun recheckAlertsNow() {
+        runCatching { repository.alertManager.evaluate(repository.getStoredUsage().limits) }
+    }
 
     fun loadCachedData() {
         viewModelScope.launch {

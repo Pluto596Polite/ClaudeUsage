@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.adriaan.claudeusage.alerts.UsageAlertManager
 import com.adriaan.claudeusage.data.local.SessionManager
 import com.adriaan.claudeusage.data.repository.UsageRepository
 import com.adriaan.claudeusage.widget.UsageWidget
@@ -23,7 +24,7 @@ class UsageRefreshWorker(
         val isLoggedIn = sessionManager.isLoggedIn.first()
         if (!isLoggedIn) return Result.success()
 
-        val repository = UsageRepository(sessionManager)
+        val repository = UsageRepository(sessionManager, UsageAlertManager(context))
         repository.fetchUsageData()
             .onSuccess {
                 // Update all pinned widgets

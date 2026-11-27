@@ -1,5 +1,9 @@
 package com.adriaan.claudeusage.ui.screen
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.adriaan.claudeusage.data.model.UsageData
+import com.adriaan.claudeusage.ui.component.AlertSettingsDialog
 import com.adriaan.claudeusage.ui.component.InfoRow
 import com.adriaan.claudeusage.ui.component.UsageProgressCard
 import com.adriaan.claudeusage.viewmodel.MainViewModel
@@ -70,6 +77,27 @@ fun DashboardScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showRawJson by remember { mutableStateOf(false) }
+    var showAlertSettings by remember { mutableStateOf(false) }
+    val alertSettings by viewModel.alertSettings.collectAsState()
+
+    // Android 13+ needs runtime consent for notifications; recheck once granted.
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) viewModel.recheckAlerts() }
+
+    if (showAlertSettings) {
+        AlertSettingsDialog(
+            initial = alertSettings,
+            onDismiss = { showAlertSettings = false },
+            onSave = { settings ->
+                showAlertSettings = false
+                viewModel.saveAlertSettings(settings)
+                if (settings.anyEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        )
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadCachedData()
@@ -126,12 +154,23 @@ fun DashboardScreen(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            IconButton(onClick = { viewModel.refresh() }) {
-                Icon(
-                    Icons.Default.Refresh,
-                    contentDescription = "Refresh",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            Row {
+                IconButton(onClick = { showAlertSettings = true }) {
+                    Icon(
+                        if (alertSettings.anyEnabled) Icons.Outlined.NotificationsActive
+                        else Icons.Outlined.NotificationsNone,
+                        contentDescription = "Usage alerts",
+                        tint = if (alertSettings.anyEnabled) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = { viewModel.refresh() }) {
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = "Refresh",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
 
@@ -244,7 +283,7 @@ private fun UsageContent(data: UsageData, onShowRaw: () -> Unit) {
         val ordered = listOfNotNull(data.sessionLimit) + data.weeklyLimits
         ordered.forEach { limit ->
             UsageProgressCard(
-                title = limitTitle(limit.kind),
+                title = limit.title,
                 percent = limit.percent,
                 resetLabel = resetLabel(limit.resetsAt)
             )
@@ -317,13 +356,6 @@ private fun UsageContent(data: UsageData, onShowRaw: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
     }
-}
-
-private fun limitTitle(kind: String): String = when (kind) {
-    "session" -> "Current session"
-    "weekly_all" -> "Weekly · all models"
-    "weekly_opus" -> "Weekly · Opus"
-    else -> kind.replace("_", " ").replaceFirstChar { it.uppercase() }
 }
 
 /** "Resets Jun 18, 11:00 PM · in 2h 5m", or just the date if already past. */

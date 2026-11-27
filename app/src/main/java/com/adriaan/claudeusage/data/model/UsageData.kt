@@ -27,6 +27,20 @@ data class UsageLimit(
 ) {
     /** Consumed fraction, clamped to 0..1 for progress bars. */
     val fraction: Float get() = (percent / 100f).coerceIn(0f, 1f)
+
+    /** Human-readable window name, shared by the dashboard and alert notifications. */
+    val title: String
+        get() = when (kind) {
+            "session" -> "Current session"
+            "weekly_all" -> "Weekly · all models"
+            "weekly_opus" -> "Weekly · Opus"
+            else -> kind.replace("_", " ").replaceFirstChar { it.uppercase() }
+        }
+
+    companion object {
+        const val GROUP_SESSION = "session"
+        const val GROUP_WEEKLY = "weekly"
+    }
 }
 
 data class UsageData(
@@ -36,8 +50,8 @@ data class UsageData(
     val lastFetchedEpoch: Long = 0L,
     val rawJson: String? = null
 ) {
-    val sessionLimit: UsageLimit? get() = limits.firstOrNull { it.group == "session" }
-    val weeklyLimits: List<UsageLimit> get() = limits.filter { it.group == "weekly" }
+    val sessionLimit: UsageLimit? get() = limits.firstOrNull { it.group == UsageLimit.GROUP_SESSION }
+    val weeklyLimits: List<UsageLimit> get() = limits.filter { it.group == UsageLimit.GROUP_WEEKLY }
 
     /** The window worth featuring: the active one, else the session window, else the first. */
     val primaryLimit: UsageLimit?

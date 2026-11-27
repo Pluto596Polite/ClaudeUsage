@@ -9,6 +9,7 @@ Android app to monitor your Claude.ai usage limits, messages remaining, and rese
 - **Home screen widget** — pin to launcher for instant glance
 - **Auto-refresh** — background sync every 30 minutes via WorkManager
 - **Offline cache** — last-known data shown when offline
+- **Usage alerts** — set a % threshold for the 5-hour session and weekly windows (bell icon on the dashboard); get one notification per window when it's reached
 - **Claude design** — matches the Claude desktop app's dark warm aesthetic
 
 ## Screenshots

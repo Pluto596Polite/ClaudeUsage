@@ -1,5 +1,6 @@
 package com.adriaan.claudeusage.data.repository
 
+import com.adriaan.claudeusage.alerts.UsageAlertManager
 import com.adriaan.claudeusage.data.api.ClaudeApiService
 import com.adriaan.claudeusage.data.local.SessionManager
 import com.adriaan.claudeusage.data.model.UsageData
@@ -8,7 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-class UsageRepository(val sessionManager: SessionManager) {
+class UsageRepository(
+    val sessionManager: SessionManager,
+    val alertManager: UsageAlertManager
+) {
 
     val isLoggedIn: Flow<Boolean> = sessionManager.isLoggedIn
 
@@ -48,6 +52,8 @@ class UsageRepository(val sessionManager: SessionManager) {
         )
 
         sessionManager.saveUsageData(data)
+        // Alerts are best-effort; never let a notification failure fail the refresh.
+        runCatching { alertManager.evaluate(limits) }
         Result.success(data)
     }
 
