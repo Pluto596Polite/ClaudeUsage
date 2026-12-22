@@ -6,4 +6,8 @@
     <color name="ground">#18221D</color>
     <color name="edge">#5D7166</color>
     <color name="shade">#000000</color>
+    <color name="chip">#1FFFFFFF</color>
+    <color name="chip_on">#CDEBD7</color>
+    <color name="chip_on_ink">#14201A</color>
+    <color name="dim">#B4BDB7</color>
 </resources>

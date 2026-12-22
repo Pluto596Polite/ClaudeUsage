@@ -11,4 +11,8 @@
     <color name="ground">#FFFDF8</color>
     <color name="edge">#14201A</color>
     <color name="shade">#14201A</color>
+    <color name="chip">#1214201A</color>
+    <color name="chip_on">#15462F</color>
+    <color name="chip_on_ink">#FFFFFF</color>
+    <color name="dim">#5B665F</color>
 </resources>

@@ -23,6 +23,8 @@ object QuickLog {
 
     private val PAIN = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4, R.id.p5)
     private val SCALE = intArrayOf(R.drawable.s0, R.drawable.s1, R.drawable.s2, R.drawable.s3, R.drawable.s4, R.drawable.s5)
+    private val BAR = intArrayOf(R.drawable.n0, R.drawable.n1, R.drawable.n2, R.drawable.n3, R.drawable.n4, R.drawable.n5)
+    private val BAR_ON = intArrayOf(R.drawable.n0_on, R.drawable.n1_on, R.drawable.n2_on, R.drawable.n3_on, R.drawable.n4_on, R.drawable.n5_on)
     private val ACTS = intArrayOf(R.id.a0, R.id.a1, R.id.a2, R.id.a3, R.id.a4, R.id.a5)
 
     private fun notes(context: Context) = context.getSystemService(NotificationManager::class.java)
@@ -33,22 +35,23 @@ object QuickLog {
     ))
 
     fun status(t: Store.Today): String = when {
-        t.pain == null -> "Hand pain now? 1 mild, 5 worst"
+        t.pain == null -> "How does your hand feel?"
         t.pain >= 4 -> "Pain ${t.pain}: sudden, pale or cold? Get help"
-        t.pain == 0 -> "No pain at ${t.time}. Doing anything?"
-        else -> "Pain ${t.pain} at ${t.time}. Doing anything?"
+        t.pain == 0 -> "No pain, logged ${t.time}"
+        else -> "Pain ${t.pain}, logged ${t.time}"
     }
 
     fun views(context: Context, layout: Int): RemoteViews {
         val store = Store(context)
         val today = store.today()
+        val note = layout == R.layout.notification // quieter than the widget, to sit well among other notifications
         val rv = RemoteViews(context.packageName, layout)
         rv.setTextViewText(R.id.status, status(today))
         PAIN.forEachIndexed { i, v ->
             // Highlight only a fresh reading, so an old one doesn't look like the answer to a new reminder.
             val on = today.pain == i && (today.minutesAgo ?: 99) in 0..9
-            rv.setInt(v, "setBackgroundResource", if (on) R.drawable.btn_on else SCALE[i])
-            rv.setTextColor(v, context.getColor(if (on || i < 3) R.color.on_ink else R.color.white))
+            rv.setInt(v, "setBackgroundResource", if (note) (if (on) BAR_ON else BAR)[i] else if (on) R.drawable.btn_on else SCALE[i])
+            rv.setTextColor(v, context.getColor(if (i < 3 || on && !note) R.color.on_ink else R.color.white))
             rv.setContentDescription(v, if (i == 0) "Log no pain" else "Log pain $i of 5")
             rv.setOnClickPendingIntent(v, action(context, "pain", "$i"))
         }
@@ -59,8 +62,8 @@ object QuickLog {
             if (name != null) {
                 val on = name.lowercase() in today.activities
                 rv.setTextViewText(v, name)
-                rv.setInt(v, "setBackgroundResource", if (on) R.drawable.btn_on else R.drawable.btn)
-                rv.setTextColor(v, context.getColor(if (on) R.color.on_ink else R.color.ink))
+                rv.setInt(v, "setBackgroundResource", if (note) (if (on) R.drawable.chip_on else R.drawable.chip) else if (on) R.drawable.btn_on else R.drawable.btn)
+                rv.setTextColor(v, context.getColor(if (!on) R.color.ink else if (note) R.color.chip_on_ink else R.color.on_ink))
                 rv.setContentDescription(v, if (on) "$name, logged today. Tap to remove" else "Log $name")
                 rv.setOnClickPendingIntent(v, action(context, "activity", name))
             }

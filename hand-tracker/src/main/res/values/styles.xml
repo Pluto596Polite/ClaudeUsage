@@ -17,6 +17,9 @@
         <item name="android:ellipsize">end</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">16sp</item>
     </style>
     <style name="QuickAct">
         <item name="android:layout_width">0dp</item>
@@ -30,6 +33,9 @@
         <item name="android:textSize">13sp</item>
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
     </style>
     <style name="QuickLink">
         <item name="android:layout_width">0dp</item>

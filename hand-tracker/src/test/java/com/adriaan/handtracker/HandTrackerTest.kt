@@ -136,13 +136,23 @@ class HandTrackerTest {
 
     /** Also saves a picture to build/pictures for a look by eye. */
     private fun draw(layout: Int, height: Int, name: String): View {
+        RuntimeEnvironment.setFontScale(1.15f)
         tap("pain", "3"); store.save("2000-01-01", "{}", "")
         if ("typing" !in store.today().activities) tap("activity", "Typing")
         val v = QuickLog.views(app, layout).apply(app, FrameLayout(app))
+        val dp = if (layout == R.layout.notification) 262 else 340 // a Samsung drawer leaves notifications this little
         val d = app.resources.displayMetrics.density
-        v.measure(View.MeasureSpec.makeMeasureSpec((340 * d).toInt(), View.MeasureSpec.EXACTLY),
+        v.measure(View.MeasureSpec.makeMeasureSpec((dp * d).toInt(), View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec((height * d).toInt(), if (layout == R.layout.widget) View.MeasureSpec.EXACTLY else View.MeasureSpec.AT_MOST))
+        if (layout == R.layout.notification) assertTrue("fits the drawer", v.measuredHeight < 256 * d)
         v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+        for (id in intArrayOf(R.id.status, R.id.p0, R.id.a0, R.id.a1, R.id.a5, R.id.open)) {
+            val t = v.findViewById<TextView>(id)
+            assertEquals("${t.text} is cut off", 0, t.layout.getEllipsisCount(0))
+            assertEquals("${t.text} wraps", 1, t.lineCount)
+        }
+        for ((x, y) in listOf(R.id.a0 to R.id.a1, R.id.a3 to R.id.a5, R.id.p0 to R.id.p5))
+            assertEquals("row is level", v.findViewById<View>(x).top, v.findViewById<View>(y).top)
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         Canvas(b).apply { drawColor(app.getColor(R.color.ground)); v.draw(this) }
         val out = File("build/pictures").apply { mkdirs() }
