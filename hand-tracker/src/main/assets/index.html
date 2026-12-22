@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hand tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="3D right hand">
+    <div id="hand"></div>
+    <div id="daybar"><button id="prev" aria-label="Previous day" data-i="left"></button>
+      <label class="date"><b id="dayname"></b><small id="daysub"></small><input type="date" id="date" aria-label="Day to log"></label>
+      <button id="next" aria-label="Next day" data-i="right"></button></div>
+    <p id="stagetitle"></p>
+    <p id="tapme">Tap where it hurts</p>
+    <div id="spotbar" hidden></div>
+    <div id="views" role="group" aria-label="Turn the hand">
+      <button data-view="palm">Palm</button><button data-view="back">Back</button><button data-view="thumb">Thumb side</button><button data-view="little">Little side</button><button data-view="tips">Tips</button>
+    </div>
+  </section>
+  <section id="panel">
+    <div id="demobar" hidden>Showing made-up sample data. Your own log is untouched. <button id="demooff">Back to my log</button></div>
+
+    <div data-page="log">
+      <div id="week" role="group" aria-label="This week"></div>
+      <div id="alert" role="alert" hidden></div>
+
+      <section class="folder pink"><h2 id="nowtitle">Pain right now</h2><div class="body">
+      <p id="nowval"></p>
+      <div id="now" class="scale" role="group" aria-labelledby="nowtitle"></div>
+      <div id="checks" class="chips"></div></div></section>
+      <section class="folder yellow"><h2>Where it hurts</h2><div class="body">
+      <p class="hint" id="spothint">Tap the sore place on the hand above. Drag to turn it, pinch to zoom.</p>
+      <div id="spots"></div>
+      <select id="zonepick" aria-label="Add a sore place by name"></select></div></section>
+      <section class="folder violet"><h2>What you did</h2><div class="body">
+      <div id="acts"></div>
+      <div id="actchips" class="chips"></div>
+      <form id="actform"><input id="actname" placeholder="Another activity" maxlength="40" autocomplete="off" aria-label="Another activity"><button>Add</button></form>
+      <button id="copyday" class="text" hidden></button></div></section>
+      <section class="folder green"><h2>Other signs</h2><div class="body">
+      <div id="signs" class="chips"></div></div></section>
+      <section class="folder sky"><h2>Notes</h2><div class="body">
+      <label class="field">Medicine or treatment<input id="meds" maxlength="200" autocomplete="off"></label>
+      <label class="field">Anything else<textarea id="notes" rows="3" maxlength="2000"></textarea></label></div></section>
+      <p class="foot"><span id="saved" role="status"></span><button id="wipe" class="text danger">Clear this day</button></p>
+      <details class="help"><summary>When to get help straight away</summary>
+        <p>Call your local emergency number (112 works from most mobiles) for any of these:</p>
+        <ul><li>Hand or fingers suddenly turn pale, blue or cold</li><li>Sudden severe pain</li><li>New numbness, or you can't move your fingers</li><li>Chest pain, sudden breathlessness or coughing blood</li><li>Face drooping, arm weakness or trouble speaking</li></ul>
+        <p>Phone your doctor the same day for new swelling, spreading redness, or a sore that won't heal. This app records symptoms. It can't diagnose or tell you that you're safe.</p></details>
+    </div>
+
+    <div data-page="history" hidden>
+      <div class="datebar"><button id="mprev" aria-label="Previous month" data-i="left"></button><b id="month"></b><button id="mnext" aria-label="Next month" data-i="right"></button></div>
+      <div id="cal"></div>
+      <p class="key"><span>No pain</span><i></i><span>Worst</span></p>
+      <div id="daycard"></div>
+    </div>
+
+    <div data-page="trends" hidden>
+      <div class="seg" id="range" role="group" aria-label="Period"><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="0">All</button></div>
+      <div id="hero"><h1 id="finding"></h1><div id="tiles"></div></div>
+      <section class="folder pink"><h2>Pain each day</h2><div class="body">
+      <div id="chart"></div>
+      <label class="field inline">Mark days with<select id="overlay"></select></label></div></section>
+      <section class="folder violet"><h2>Activities and pain</h2><div class="body">
+      <div class="seg" id="lag" role="group" aria-label="When pain is measured"><button data-l="0">Same day</button><button data-l="1">Next day</button></div>
+      <p class="hint">Average pain on days with the activity, compared with days without it.</p>
+      <div id="effects"></div></div></section>
+      <section class="folder yellow"><h2>Sorest places</h2><div class="body"><div id="zones"></div></div></section>
+      <section class="folder sky"><h2>Pain by time of day</h2><div class="body"><div id="clock"></div></div></section>
+      <section class="folder green"><h2>Other signs</h2><div class="body"><div id="signcount"></div></div></section>
+      <p class="hint">These are patterns, not proof. With many activities, one can look linked by chance. Show the report to your doctor before changing treatment.</p>
+      <button id="demoon" class="text">Preview with sample data</button>
+    </div>
+
+    <div data-page="reminders" hidden>
+      <div id="perm" hidden></div>
+      <section class="folder yellow"><h2>Reminder times</h2><div class="body">
+      <div id="rems"></div>
+      <button id="remadd" class="main" data-i="plus"><span>Add a time</span></button>
+      <details id="bulk"><summary>Add several at once</summary>
+        <div class="row3"><label class="field">From<input type="time" id="bfrom" value="08:00"></label><label class="field">Until<input type="time" id="bto" value="20:00"></label><label class="field">Every<select id="bstep"><option value="60">1 hour</option><option value="120" selected>2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option></select></label></div>
+        <button id="bulkadd">Replace my times with these</button></details></div></section>
+      <section class="folder violet"><h2>How they behave</h2><div class="body">
+      <label class="field">Skip a reminder if I logged pain in the last<select id="skip"><option value="0">Never skip</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select></label>
+      <label class="field">Snooze for<select id="snooze"><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label>
+      <label class="switch"><input type="checkbox" id="pinned"><span>Keep the quick log in my notification drawer<small>Silent. Always there to tap.</small></span></label></div></section>
+      <section class="folder green"><h2>Quick activities</h2><div class="body">
+      <p class="hint">Up to 6 show in the notification and widget. Pick none to use your most frequent ones.</p>
+      <div id="quick" class="chips"></div></div></section>
+      <div class="buttons"><button id="testnote">Send a test now</button><button id="addwidget">Add home screen widget</button><button id="sound">Sound and vibration</button></div>
+    </div>
+
+    <div data-page="export" hidden>
+      <section class="folder yellow"><h2>Days to include</h2><div class="body">
+      <div class="row2"><label class="field">From<input type="date" id="xfrom"></label><label class="field">To<input type="date" id="xto"></label></div>
+      <label class="switch"><input type="checkbox" id="xnotes" checked><span>Include my notes and medicine</span></label>
+      <p id="xcount" class="hint"></p>
+      </div></section>
+      <div id="formats">
+        <button data-x="pdf" data-i="pdf"><b>PDF</b><span>Report for your doctor, with hand pictures and charts</span></button>
+        <button data-x="xlsx" data-i="xlsx"><b>Excel</b><span>Days, sore places, activities and trends on separate sheets</span></button>
+        <button data-x="md" data-i="md"><b>Markdown</b><span>Readable text for notes apps</span></button>
+        <button data-x="csv" data-i="csv"><b>CSV</b><span>One row per day, opens anywhere</span></button>
+        <button data-x="json" data-i="json"><b>Backup</b><span>Everything, to restore on another phone</span></button>
+      </div>
+      <section class="folder violet"><h2>Restore a backup</h2><div class="body">
+      <p class="hint">Days you've already logged stay as they are.</p>
+      <input type="file" id="restore" accept=".json,application/json" aria-label="Backup file"></div></section>
+      <p class="hint">Your log is stored on this phone only. The app has no internet access. Save a backup now and then.</p>
+    </div>
+  </section>
+</main>
+<nav id="tabs" aria-label="Sections">
+  <button data-tab="history" data-i="history"><span>History</span></button>
+  <button data-tab="trends" data-i="trends"><span>Trends</span></button>
+  <button data-tab="log" data-i="log"><span>Log</span></button>
+  <button data-tab="reminders" data-i="reminders"><span>Reminders</span></button>
+  <button data-tab="export" data-i="export"><span>Export</span></button>
+</nav>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="icons.js"></script>
+<script src="hand-model.js"></script>
+<script src="hand.js"></script>
+<script src="trends.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

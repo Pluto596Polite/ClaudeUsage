@@ -77,3 +77,7 @@ If Claude changes their API, you may see an empty dashboard but the app will sho
 ## License
 
 MIT
+
+## Also in this repo
+
+[`hand-tracker`](hand-tracker/README.md): a separate app for logging hand pain and activities.

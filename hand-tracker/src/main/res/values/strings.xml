@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hand tracker</string>
+    <string name="widget_name">Quick pain log</string>
+    <string name="widget_about">Log pain and activities with one tap</string>
+    <string name="ch_reminders">Reminders</string>
+    <string name="ch_pinned">Quick log always in the drawer</string>
+    <string name="remind_title">Time to log your hand</string>
+    <string name="pinned_title">Quick hand log</string>
+    <string name="open_map">Open</string>
+    <string name="map">Hand map</string>
+    <string name="none">None</string>
+    <string name="snooze">Snooze</string>
+    <string name="done">Done</string>
+    <string name="no_pain">No pain</string>
+    <string name="worst">Worst</string>
+</resources>
