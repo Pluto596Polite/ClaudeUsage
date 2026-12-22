@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bar">#0D293E</color>
+    <color name="link">#7FBDEC</color>
+    <color name="ink">#E9F0F5</color>
+    <color name="on_ink">#08202F</color>
+    <color name="btn">#2A3C4A</color>
+    <color name="btn_on">#7FBDEC</color>
+    <color name="ground">#0C151C</color>
+</resources>

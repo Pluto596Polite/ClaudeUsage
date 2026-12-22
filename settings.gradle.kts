@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ClaudeUsage"
 include(":app")
+include(":hand-tracker")
