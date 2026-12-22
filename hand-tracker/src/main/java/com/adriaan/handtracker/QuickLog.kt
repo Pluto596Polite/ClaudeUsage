@@ -21,7 +21,8 @@ object QuickLog {
     private const val CH_REMIND = "reminders"
     private const val CH_PINNED = "pinned"
 
-    private val PAIN = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4, R.id.p5, R.id.p6, R.id.p7, R.id.p8, R.id.p9, R.id.p10)
+    private val PAIN = intArrayOf(R.id.p0, R.id.p1, R.id.p2, R.id.p3, R.id.p4, R.id.p5)
+    private val SCALE = intArrayOf(R.drawable.s0, R.drawable.s1, R.drawable.s2, R.drawable.s3, R.drawable.s4, R.drawable.s5)
     private val ACTS = intArrayOf(R.id.a0, R.id.a1, R.id.a2, R.id.a3, R.id.a4, R.id.a5)
 
     private fun notes(context: Context) = context.getSystemService(NotificationManager::class.java)
@@ -32,8 +33,9 @@ object QuickLog {
     ))
 
     fun status(t: Store.Today): String = when {
-        t.pain == null -> "Hand pain now? 0 none, 10 worst"
-        t.pain >= 8 -> "Pain ${t.pain}: sudden, pale or cold? Get help"
+        t.pain == null -> "Hand pain now? 1 mild, 5 worst"
+        t.pain >= 4 -> "Pain ${t.pain}: sudden, pale or cold? Get help"
+        t.pain == 0 -> "No pain at ${t.time}. Doing anything?"
         else -> "Pain ${t.pain} at ${t.time}. Doing anything?"
     }
 
@@ -45,9 +47,9 @@ object QuickLog {
         PAIN.forEachIndexed { i, v ->
             // Highlight only a fresh reading, so an old one doesn't look like the answer to a new reminder.
             val on = today.pain == i && (today.minutesAgo ?: 99) in 0..9
-            rv.setInt(v, "setBackgroundResource", if (on) R.drawable.btn_on else R.drawable.btn)
-            rv.setTextColor(v, context.getColor(if (on) R.color.on_ink else R.color.ink))
-            rv.setContentDescription(v, "Log pain $i of 10")
+            rv.setInt(v, "setBackgroundResource", if (on) R.drawable.btn_on else SCALE[i])
+            rv.setTextColor(v, context.getColor(if (on || i < 3) R.color.on_ink else R.color.white))
+            rv.setContentDescription(v, if (i == 0) "Log no pain" else "Log pain $i of 5")
             rv.setOnClickPendingIntent(v, action(context, "pain", "$i"))
         }
         val names = store.quickActivities(ACTS.size)
@@ -127,7 +129,7 @@ class QuickReceiver : BroadcastReceiver() {
         val value = uri.fragment.orEmpty()
         val store = Store(context)
         when (uri.schemeSpecificPart) {
-            "pain" -> store.logPain(value.toIntOrNull()?.takeIf { it in 0..10 } ?: return)
+            "pain" -> store.logPain(value.toIntOrNull()?.takeIf { it in 0..5 } ?: return)
             "activity" -> if (value.isNotBlank()) store.toggleActivity(value)
             "snooze" -> { Reminders.snooze(context); QuickLog.dismiss(context); return }
             "done" -> { QuickLog.dismiss(context); return }

@@ -27,4 +27,5 @@ OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Bundled in `src/main/assets/vendor`
 
 - three.js 0.147.0, jsPDF 4.2.1, jspdf-autotable 5.0.9, ExcelJS 4.4.0: MIT
-- Atkinson Hyperlegible Next: SIL Open Font License 1.1
+- Plus Jakarta Sans: SIL Open Font License 1.1
+- Icons in `icons.js` and the app: Lucide 0.460.0, ISC License

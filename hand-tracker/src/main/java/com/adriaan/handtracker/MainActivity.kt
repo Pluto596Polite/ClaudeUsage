@@ -9,6 +9,8 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +18,7 @@ import android.provider.Settings
 import android.util.Base64
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -32,6 +35,7 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var picking: ValueCallback<Array<Uri>>? = null
+    @Volatile private var insets = "[0,0,false]"
     private val pending get() = File(cacheDir, "export.tmp")
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -56,21 +60,43 @@ class MainActivity : Activity() {
             }
         }
         val root = FrameLayout(this)
-        root.setBackgroundColor(getColor(R.color.bar))
+        root.setBackgroundColor(getColor(R.color.ground))
         root.addView(web, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        root.setOnApplyWindowInsetsListener { v, insets ->
-            if (Build.VERSION.SDK_INT >= 30) {
-                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                v.setPadding(b.left, b.top, b.right, b.bottom)
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Draw behind the system bars; the page leaves room for them.
+            window.setDecorFitsSystemWindows(false)
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+            window.isNavigationBarContrastEnforced = false
+            root.setOnApplyWindowInsetsListener { v, all ->
+                val bars = all.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val keyboard = all.getInsets(WindowInsets.Type.ime()).bottom
+                v.setPadding(bars.left, 0, bars.right, keyboard)
+                val d = resources.displayMetrics.density
+                insets = "[${(bars.top / d).toInt()},${if (keyboard > 0) 0 else (bars.bottom / d).toInt()},${keyboard > 0}]"
+                js("window.onInsets && onInsets(...$insets)")
                 WindowInsets.CONSUMED
-            } else v.onApplyWindowInsets(insets)
-        }
-        if (Build.VERSION.SDK_INT < 30) root.fitsSystemWindows = true
+            }
+            barIcons()
+        } else root.fitsSystemWindows = true
         setContentView(root)
         web.loadUrl("file:///android_asset/index.html")
         live = this
         Reminders.schedule(this)
         QuickLog.refresh(this)
+    }
+
+    /** Dark icons on the light navigation bar, light ones at night. The status bar always sits on green. */
+    private fun barIcons() {
+        if (Build.VERSION.SDK_INT < 30) return
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val nav = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.decorView.windowInsetsController?.setSystemBarsAppearance(if (night) 0 else nav, nav or WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
+    }
+
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config)
+        barIcons()
     }
 
     override fun onResume() {
@@ -125,6 +151,8 @@ class MainActivity : Activity() {
     @Suppress("unused")
     inner class Bridge {
         private val store = Store(this@MainActivity)
+
+        @JavascriptInterface fun insets(): String = this@MainActivity.insets
 
         @JavascriptInterface fun loadAll(): String = store.loadAll()
 

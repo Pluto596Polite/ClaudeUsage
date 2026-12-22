@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bar">#174569</color>
-    <color name="brand">#1D5480</color>
-    <color name="link">#1D5480</color>
-    <color name="ink">#10202C</color>
-    <color name="on_ink">#FFFFFF</color>
-    <color name="btn">#E3ECF3</color>
-    <color name="btn_on">#1D5480</color>
-    <color name="ground">#FFFFFF</color>
+    <color name="bar">#15462F</color>
+    <color name="brand">#15462F</color>
+    <color name="link">#15462F</color>
+    <color name="ink">#14201A</color>
+    <color name="on_ink">#14201A</color>
+    <color name="white">#FFFFFF</color>
+    <color name="btn">#F3F0E8</color>
+    <color name="btn_on">#FFC928</color>
+    <color name="ground">#FFFDF8</color>
+    <color name="edge">#14201A</color>
+    <color name="shade">#14201A</color>
 </resources>

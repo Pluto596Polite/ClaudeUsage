@@ -11,6 +11,10 @@ const today = () => T.iso(new Date());
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const press = (b, on) => (b.setAttribute('aria-pressed', on), b);
 const nice = (s, o = { weekday: 'short', day: 'numeric', month: 'short' }) => T.parse(s).toLocaleDateString(undefined, o);
+const WORDS = ['No pain', 'Mild', 'Uncomfortable', 'Moderate', 'Severe', 'Worst possible'];
+const tone = (e, p) => { e.style.setProperty('--c', css(p)); e.style.setProperty('--ci', p >= 3 ? '#fff' : '#3a1512'); return e; };
+const withIcon = (b, k) => { b.insertAdjacentHTML('afterbegin', icon(k)); return b; }; // icon shapes are ours, never typed text
+const actIcon = n => PRESETS.find(p => p.toLowerCase() === n.toLowerCase()) || 'other';
 const f1 = v => v == null ? '–' : v.toFixed(1);
 
 // ---- records ----
@@ -18,11 +22,13 @@ const num = (v, a, b, d) => typeof v === 'number' && isFinite(v) ? Math.max(a, M
 const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
 const vec = v => Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'number' && isFinite(x)) ? v : null;
 const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+// Pain runs 1 to 5, with 0 for none. Days saved by the first version used 0 to 10 and carry no scale mark.
+const pain5 = (r, v, low, d) => { const x = num(v, low, r?.scale === 5 ? 5 : 10, d); return Math.ceil(r?.scale === 5 ? x : x / 2); };
 const clean = (r, date) => ({
-  date, updated: str(r?.updated, 60),
-  checks: arr(r?.checks).map(c => ({ id: str(c.id, 40) || uid(), at: /^\d\d:\d\d$/.test(c.at) ? c.at : '', pain: Math.round(num(c.pain, 0, 10, 0)) })),
+  date, scale: 5, updated: str(r?.updated, 60),
+  checks: arr(r?.checks).map(c => ({ id: str(c.id, 40) || uid(), at: /^\d\d:\d\d$/.test(c.at) ? c.at : '', pain: pain5(r, c.pain, 0, 0) })),
   spots: arr(r?.spots).filter(s => vec(s.p) && vec(s.n)).map(s => ({ id: str(s.id, 40) || uid(), p: s.p, n: s.n, zone: str(s.zone, 80) || H.zone(s.p, s.n),
-    level: Math.round(num(s.level, 1, 10, 5)), kind: KINDS.includes(s.kind) ? s.kind : KINDS[0], size: ['s', 'm', 'l'].includes(s.size) ? s.size : 'm' })),
+    level: pain5(r, s.level, 1, 3), kind: KINDS.includes(s.kind) ? s.kind : KINDS[0], size: ['s', 'm', 'l'].includes(s.size) ? s.size : 'm' })),
   activities: arr(r?.activities).filter(a => str(a.name, 40).trim()).map(a => ({ id: str(a.id, 40) || uid(), name: str(a.name, 40).trim(),
     mins: a.mins == null ? null : Math.round(num(a.mins, 0, 1440, 0)), effort: EFFORT.includes(a.effort) ? a.effort : 'Medium' })),
   signs: (Array.isArray(r?.signs) ? r.signs : []).filter(s => SIGNS.includes(s)),
@@ -107,7 +113,7 @@ const names = () => { // most used first, then the presets
   return used.concat(PRESETS.filter(p => !m.has(p.toLowerCase())));
 };
 const addSpot = (p, n, zone) => {
-  const s = { id: uid(), p: p.map(v => +v.toFixed(3)), n: n.map(v => +v.toFixed(3)), zone: zone || H.zone(p, n), level: 5, kind: KINDS[0], size: 'm' };
+  const s = { id: uid(), p: p.map(v => +v.toFixed(3)), n: n.map(v => +v.toFixed(3)), zone: zone || H.zone(p, n), level: 3, kind: KINDS[0], size: 'm' };
   rec.spots.push(s); sel = s.id; touch(); renderLog(); H.face(s);
 };
 const addCheck = v => {
@@ -126,32 +132,45 @@ const addAct = name => {
 const renderChecks = () => {
   const isToday = cur === today(), lastC = rec.checks.at(-1);
   $('#nowtitle').textContent = isToday ? 'Pain right now' : 'Worst pain that day';
-  $('#now').replaceChildren(...Array.from({ length: 11 }, (_, i) => press(el('button', { textContent: i, onclick: () => addCheck(i) }), !isToday && lastC && !lastC.at && lastC.pain === i)));
-  $('#checks').replaceChildren(...rec.checks.map(c => el('button', { textContent: `${c.at ? c.at + '  ' : ''}pain ${c.pain}  ×`, ariaLabel: `Remove pain ${c.pain} ${c.at}`,
+  $('#now').replaceChildren(...Array.from({ length: 6 }, (_, i) => press(el('button', { textContent: i || 'None', onclick: () => addCheck(i) }), lastC?.pain === i)));
+  $$('#now button').forEach((b, i) => tone(b, i));
+  $('#nowval').replaceChildren(...(lastC ? [tone(el('b', { textContent: lastC.pain }), lastC.pain), WORDS[lastC.pain]] : ['1 is mild, 5 is the worst']));
+  $('#checks').replaceChildren(...rec.checks.map(c => el('button', { textContent: `${c.at ? c.at + ' · ' : ''}${c.pain || 'none'}  ×`, ariaLabel: `Remove pain ${c.pain} ${c.at}`,
     onclick: () => undoable('Reading removed', () => rec.checks = rec.checks.filter(x => x.id !== c.id)) })));
 };
 const renderAlert = () => {
-  const danger = (score(rec) ?? 0) >= 8 || rec.signs.some(s => ['Pale, white or blue', "Can't move fingers"].includes(s)) || (rec.signs.includes('Cold hand') && rec.signs.includes('Numb'));
+  const danger = (score(rec) ?? 0) >= 4 || rec.signs.some(s => ['Pale, white or blue', "Can't move fingers"].includes(s)) || (rec.signs.includes('Cold hand') && rec.signs.includes('Numb'));
   $('#alert').hidden = !danger;
   $('#alert').textContent = 'This can be a sign of blocked blood flow. If it is sudden, new or getting worse, call your local emergency number now (112 works from most mobiles). Don\'t wait to see a pattern.';
 };
+const removeSpot = s => undoable('Sore place removed', () => { rec.spots = rec.spots.filter(x => x.id !== s.id); sel = null; });
+const slider = s => { // the sheet and the hand each show one; they change together
+  const row = el('div', { className: 'scale five', role: 'group', ariaLabel: 'Pain level, ' + s.zone }, ...[1, 2, 3, 4, 5].map(v => tone(press(el('button', { textContent: v, title: WORDS[v], onclick: () => {
+    s.level = v; touch(); paintLog(); renderAlert();
+    $$(`[data-spot="${CSS.escape(s.id)}"]`).forEach(e => { if (e.children.length) [...e.children].forEach((c, i) => press(c, i + 1 === v)); else tone(e, v).textContent = v; });
+  } }), v === s.level), v)));
+  row.dataset.spot = s.id;
+  return row;
+};
+const badge = s => { const b = tone(el('b', { className: 'badge', textContent: s.level }), s.level); b.dataset.spot = s.id; return b; };
+const renderSpotbar = () => {
+  const s = tab === 'log' && rec.spots.find(x => x.id === sel), bar = $('#spotbar');
+  bar.hidden = !s; $('#views').hidden = !!s; $('#tapme').hidden = tab !== 'log' || rec.spots.length > 0;
+  if (s) bar.replaceChildren(el('div', {}, badge(s), el('span', { textContent: s.zone }), el('button', { textContent: 'Remove', onclick: () => removeSpot(s) }), el('button', { className: 'ok', textContent: 'Done', onclick: () => { sel = null; renderSpots(); paintLog(); } })), slider(s));
+};
 const renderSpots = () => {
+  $('#spothint').hidden = rec.spots.length > 0;
   $('#spots').replaceChildren(...rec.spots.map(s => {
-    const out = el('output', { textContent: s.level });
-    const range = el('input', { type: 'range', min: 1, max: 10, value: s.level, ariaLabel: 'Pain level, ' + s.zone });
-    const card = el('div', { className: 'card' + (s.id === sel ? ' sel' : '') });
-    const pick = () => { if (sel === s.id) return; sel = s.id; $$('#spots .card').forEach(c => c.classList.toggle('sel', c === card)); H.face(s); paintLog(); };
-    range.oninput = () => { sel = s.id; s.level = +range.value; out.textContent = s.level; touch(); paintLog(); renderAlert(); };
-    const choose = (key, opts, label) => {
+    const on = s.id === sel, choose = (key, opts, label) => {
       const x = el('select', { ariaLabel: label }, ...opts.map(([v, t]) => el('option', { value: v, textContent: t })));
-      x.value = s[key]; x.onchange = () => { s[key] = x.value; touch(); paintLog(); }; return x;
+      x.value = s[key]; x.onchange = () => { s[key] = x.value; touch(); paintLog(); renderSpots(); }; return x;
     };
-    card.append(el('header', {}, el('b', { textContent: s.zone }), el('button', { textContent: 'Remove', onclick: e => { e.stopPropagation(); undoable('Sore place removed', () => rec.spots = rec.spots.filter(x => x.id !== s.id)); } })),
-      el('div', { className: 'lvl' }, range, out),
-      el('div', { className: 'row2' }, choose('kind', KINDS.map(k => [k, k]), 'Kind of pain'), choose('size', [['s', 'Small spot'], ['m', 'Medium area'], ['l', 'Large area']], 'Size')));
-    card.onclick = pick;
-    return card;
+    const head = el('button', { className: 'spot', onclick: () => { sel = on ? null : s.id; if (!on) H.face(s); renderSpots(); paintLog(); } }, badge(s), el('span', {}, s.zone, el('small', { textContent: s.kind })), el('em', { textContent: on ? 'Close' : 'Edit' }));
+    head.setAttribute('aria-expanded', on);
+    return el('div', { className: 'card' + (on ? ' sel' : '') }, head, ...(on ? [slider(s), el('div', { className: 'row2' }, choose('kind', KINDS.map(k => [k, k]), 'Kind of pain'), choose('size', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Size')),
+      el('button', { className: 'text danger', textContent: 'Remove this place', onclick: () => removeSpot(s) })] : []));
   }));
+  renderSpotbar();
 };
 const renderActs = () => {
   $('#acts').replaceChildren(...rec.activities.map(a => {
@@ -161,25 +180,37 @@ const renderActs = () => {
     const bump = n => () => { set((a.mins || 0) + n); mins.value = a.mins; };
     const eff = el('select', { ariaLabel: 'Effort' }, ...EFFORT.map(x => el('option', { textContent: x, value: x })));
     eff.value = a.effort; eff.onchange = () => { a.effort = eff.value; touch(); };
-    return el('div', { className: 'card' }, el('header', {}, el('b', { textContent: a.name }), el('button', { textContent: 'Remove', onclick: () => undoable(a.name + ' removed', () => rec.activities = rec.activities.filter(x => x.id !== a.id)) })),
+    return el('div', { className: 'card' }, withIcon(el('header', {}, el('b', { textContent: a.name }), el('button', { textContent: 'Remove', onclick: () => undoable(a.name + ' removed', () => rec.activities = rec.activities.filter(x => x.id !== a.id)) })), actIcon(a.name)),
       el('div', { className: 'row2' }, el('div', { className: 'step' }, el('button', { textContent: '−', ariaLabel: '15 minutes less', onclick: bump(-15) }), mins, el('button', { textContent: '+', ariaLabel: '15 minutes more', onclick: bump(15) })), eff));
   }));
   const have = new Set(rec.activities.map(a => a.name.toLowerCase()));
-  $('#actchips').replaceChildren(...names().filter(n => !have.has(n.toLowerCase())).slice(0, 16).map(n => el('button', { textContent: n, onclick: () => addAct(n) })));
+  $('#actchips').replaceChildren(...names().filter(n => !have.has(n.toLowerCase())).slice(0, 16).map(n => withIcon(el('button', { textContent: n, onclick: () => addAct(n) }), actIcon(n))));
   const prev = Object.keys(days).filter(d => d < cur && days[d].activities.length).sort().at(-1), b = $('#copyday');
   b.hidden = !prev || rec.activities.length > 0;
   if (prev) { b.textContent = 'Same as ' + nice(prev); b.onclick = () => { rec.activities = days[prev].activities.map(a => ({ ...a, id: uid() })); touch(); renderActs(); }; }
 };
 const renderSigns = () => $('#signs').replaceChildren(...SIGNS.map(s => press(el('button', { textContent: s, onclick: () => {
   rec.signs = rec.signs.includes(s) ? rec.signs.filter(x => x !== s) : [...rec.signs, s]; touch(); renderSigns(); renderAlert(); } }), rec.signs.includes(s))));
+const renderWeek = () => {
+  const mon = T.shift(cur, -((T.parse(cur).getDay() + 6) % 7));
+  $('#week').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+    const d = T.shift(mon, i), r = d === cur ? rec : days[d], p = r ? score(r) : null;
+    const b = press(el('button', { disabled: d > today(), onclick: () => open(d) }, el('small', { textContent: nice(d, { weekday: 'short' }).slice(0, 3) }), el('b', { textContent: +d.slice(8) }), el('i')), d === cur);
+    if (p != null) tone(b, p).classList.add('rated');
+    b.setAttribute('aria-label', nice(d) + (p == null ? '' : ', pain ' + p));
+    return b;
+  }));
+};
 const renderLog = () => {
   $('#date').value = cur; $('#date').max = today(); $('#next').disabled = cur >= today();
-  $('#dayname').textContent = cur === today() ? 'Today' : cur === T.shift(today(), -1) ? 'Yesterday' : nice(cur, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  $('#dayname').textContent = cur === today() ? 'Today' : cur === T.shift(today(), -1) ? 'Yesterday' : nice(cur, { weekday: 'long' });
+  $('#daysub').textContent = nice(cur, { day: 'numeric', month: 'long', year: 'numeric' });
   if (document.activeElement !== $('#meds')) $('#meds').value = rec.meds;
   if (document.activeElement !== $('#notes')) $('#notes').value = rec.notes;
+  renderWeek();
   $('#saved').textContent = timer ? 'Saving…' : days[cur] ? 'Saved' : '';
   renderChecks(); renderSpots(); renderActs(); renderSigns(); renderAlert();
-  if (tab === 'log') { $('#stagetitle').textContent = 'Right hand'; paintLog(); }
+  if (tab === 'log') { $('#stagetitle').textContent = ''; paintLog(); }
 };
 $('#prev').onclick = () => open(T.shift(cur, -1));
 $('#next').onclick = () => cur < today() && open(T.shift(cur, 1));
@@ -188,14 +219,14 @@ $('#date').onchange = e => { const v = e.target.value; if (DATE.test(v) && v <= 
 $('#actform').onsubmit = e => { e.preventDefault(); addAct($('#actname').value); $('#actname').value = ''; };
 for (const k of ['meds', 'notes']) $('#' + k).oninput = e => { rec[k] = e.target.value; touch(); };
 $('#wipe').onclick = () => { if (!isEmpty(rec)) undoable('Day cleared', () => rec = { ...clean({}, cur), updated: rec.updated }); };
-$('#zonepick').append(el('option', { value: '', textContent: 'Choose a place' }), ...Object.keys(H.zones).sort().map(z => el('option', { value: z, textContent: z })));
+$('#zonepick').append(el('option', { value: '', textContent: 'Or add a place by name' }), ...Object.keys(H.zones).sort().map(z => el('option', { value: z, textContent: z })));
 $('#zonepick').onchange = e => { const z = e.target.value; e.target.value = ''; if (z) addSpot(H.zones[z].p, H.zones[z].n, z); };
 
 // ---- shared by history, trends and export ----
 const source = () => demo || days;
 const list = (from, to) => Object.values(source()).filter(d => (!from || d.date >= from) && (!to || d.date <= to)).sort((a, b) => a.date < b.date ? -1 : 1).map(d => ({ ...d, pain: score(d) }));
 const heatSpots = ds => ds.flatMap(d => d.spots);
-const css = p => { const s = [[240, 214, 196], [244, 150, 118], [222, 60, 52], [168, 10, 36], [92, 0, 26]], t = p / 10 * 4, i = Math.min(3, Math.floor(t)); return `rgb(${s[i].map((v, k) => Math.round(v + (s[i + 1][k] - v) * (t - i)))})`; };
+const css = p => { const s = [[240, 214, 196], [244, 150, 118], [222, 60, 52], [168, 10, 36], [92, 0, 26]], t = p / 5 * 4, i = Math.min(3, Math.floor(t)); return `rgb(${s[i].map((v, k) => Math.round(v + (s[i + 1][k] - v) * (t - i)))})`; };
 
 // ---- history ----
 let month = today().slice(0, 7), picked = today();
@@ -209,19 +240,19 @@ const renderHistory = () => {
       const d = month + '-' + String(i + 1).padStart(2, '0'), r = src[d], p = r ? score(r) : null;
       const b = press(el('button', { textContent: i + 1, disabled: d > today(), onclick: () => { picked = d; renderHistory(); } }), d === picked);
       b.setAttribute('aria-label', nice(d) + (p == null ? r ? ', logged, pain not rated' : ', not logged' : ', pain ' + p));
-      b.style.color = 'var(--ink)'; b.style.background = r ? 'var(--line)' : 'var(--soft)';
-      if (p != null) { b.style.background = css(p); b.style.color = p >= 5 ? '#fff' : '#10202c'; }
+      if (r) b.classList.add('has');
+      if (p != null) { b.classList.add('rated'); tone(b, p); }
       if (d === today()) b.classList.add('now');
       return b;
     }));
-  const r = src[picked], box = $('#daycard'), line = (k, v) => v && el('p', {}, el('b', { textContent: k + ' ' }), v);
-  $('#stagetitle').textContent = nice(picked); H.paint(r ? r.spots : []);
+  const r = src[picked], box = $('#daycard'), line = (k, v) => v && el('p', {}, el('small', { textContent: k }), v);
+  $('#stagetitle').textContent = nice(picked, { weekday: 'long', day: 'numeric', month: 'long' }); H.paint(r ? r.spots : []);
   if (!r) { box.replaceChildren(el('p', { className: 'hint', textContent: nice(picked) + ': nothing logged.' })); }
-  else box.replaceChildren(el('h2', { textContent: `${nice(picked)}: ${score(r) == null ? 'pain not rated' : 'pain ' + score(r) + ' of 10'}` }), ...[
+  else box.replaceChildren(el('div', { className: 'peak' }, score(r) == null ? '' : tone(el('b', { className: 'badge', textContent: score(r) }), score(r)), el('h2', { textContent: score(r) == null ? 'Pain not rated' : WORDS[score(r)] + ', at its peak' })), ...[
     line('Readings', r.checks.map(c => (c.at ? c.at + ' ' : '') + c.pain).join(', ')),
     line('Sore places', r.spots.map(s => `${s.zone} (${s.level}, ${s.kind.toLowerCase()})`).join('; ')),
     line('Activities', r.activities.map(actText).join(', ')), line('Other signs', r.signs.join('; ')), line('Medicine', r.meds), line('Notes', r.notes)].filter(Boolean));
-  if (!demo && picked <= today()) box.append(el('button', { textContent: r ? 'Edit this day' : 'Log this day', onclick: () => { open(picked); show('log'); } }));
+  if (!demo && picked <= today()) box.append(el('button', { className: 'main', textContent: r ? 'Edit this day' : 'Log this day', onclick: () => { open(picked); show('log'); } }));
 };
 const actText = a => a.name + (a.mins ? ` ${a.mins} min` : '') + `, ${a.effort.toLowerCase()}`;
 const step = n => { const d = T.parse(month + '-01'); d.setMonth(d.getMonth() + n); month = T.iso(d).slice(0, 7); renderHistory(); };
@@ -246,21 +277,21 @@ const renderTrends = () => {
   const ds = list(range ? T.shift(today(), 1 - range) : ''), s = T.summary(ds), acts = T.activities(ds, lag);
   $('#stagetitle').textContent = 'Sorest areas, ' + (range ? 'last ' + range + ' days' : 'all days'); H.paint(heatSpots(ds), true);
   $('#finding').textContent = headline(ds, acts, lag);
-  $('#tiles').replaceChildren(...[[f1(s.avg), 'average daily peak, of 10'], [s.painDays, `days with pain, of ${s.rated} rated`], [s.worst ? s.worst.pain : '–', s.worst ? 'worst, ' + nice(s.worst.date, { day: 'numeric', month: 'short' }) : 'worst']].map(([b, t]) => el('div', {}, el('b', { textContent: b }), t)));
+  $('#tiles').replaceChildren(...[[f1(s.avg), 'average daily peak, of 5'], [s.painDays, `days with pain, of ${s.rated} rated`], [s.worst ? s.worst.pain : '–', s.worst ? 'worst, ' + nice(s.worst.date, { day: 'numeric', month: 'short' }) : 'worst']].map(([b, t], i) => withIcon(el('div', {}, el('b', { textContent: b }), el('small', { textContent: t })), ['other', 'history', 'alert'][i])));
   const all = [...new Set(ds.flatMap(d => d.activities.map(a => a.name)))].sort();
   if (!all.includes(over)) over = '';
   $('#overlay').replaceChildren(el('option', { value: '', textContent: 'nothing marked' }), ...all.map(n => el('option', { value: n, textContent: n }))); $('#overlay').value = over;
   drawChart(ds);
   $('#effects').replaceChildren(...(acts.length ? acts.map(a => {
     const i = el('i', { className: (a.diff < 0 ? 'down' : '') + (a.signal === 'clear' ? '' : ' weak') });
-    if (a.signal !== 'few') i.style.cssText = `width:${Math.min(5, Math.abs(a.diff)) * 10}%;${a.diff < 0 ? 'right' : 'left'}:50%`;
+    if (a.signal !== 'few') i.style.cssText = `width:${Math.min(2.5, Math.abs(a.diff)) * 20}%;${a.diff < 0 ? 'right' : 'left'}:50%`;
     return el('div', { className: 'eff' }, el('div', { className: 'top' }, el('b', { textContent: a.name }), el('span', { textContent: a.signal === 'few' ? '' : (a.diff > 0 ? '+' : a.diff < 0 ? '−' : '') + f1(Math.abs(a.diff)) + ' pain' })),
       ...(a.signal === 'few' ? [] : [el('div', { className: 'bar mid' }, i)]),
       el('small', { textContent: `${SIGNAL[a.signal]}: ${a.n} ${a.n === 1 ? 'day' : 'days'} with, ${a.m} without` + (a.dose ? `. Under ${a.dose.cut} min: pain ${f1(a.dose.short)}. Longer: ${f1(a.dose.long)}` : '') }));
   }) : [el('p', { className: 'hint', textContent: 'No activities on rated days yet. Log pain-free days too: they are what sore days get compared with.' })]));
   const z = T.zones(ds).slice(0, 8).map(x => ({ ...x, v: x.n })), g = T.tally(ds, d => d.signs).map(x => ({ ...x, v: x.n })), days_ = r => r.n + (r.n === 1 ? ' day' : ' days');
   bars('#zones', z, z[0]?.n || 1, days_, 'No sore places marked in this period.');
-  bars('#clock', clock(ds).filter(x => x.n).map(x => ({ ...x, v: x.level })), 10, r => `${f1(r.level)} average, ${r.n} ${r.n === 1 ? 'reading' : 'readings'}`, 'Shows up once you rate pain during the day.');
+  bars('#clock', clock(ds).filter(x => x.n).map(x => ({ ...x, v: x.level })), 5, r => `${f1(r.level)} average, ${r.n} ${r.n === 1 ? 'reading' : 'readings'}`, 'Shows up once you rate pain during the day.');
   bars('#signcount', g, g[0]?.n || 1, days_, 'None logged in this period.');
   $('#demoon').hidden = !!demo;
 };
@@ -271,16 +302,13 @@ const drawChart = ds => {
   chartDays = ds; const box = $('#chart'), W = box.clientWidth; if (!W) return;
   const pts = ds.filter(d => d.pain != null);
   if (!pts.length) { box.replaceChildren(el('p', { className: 'hint', textContent: 'No rated days in this period.' })); return; }
-  const Hh = 220, l = 24, r = 10, t = 10, b = over ? 46 : 26, end = today(), start = range ? T.shift(end, 1 - range) : pts[0].date;
+  const Hh = 220, l = 24, r = 10, t = 10, b = 26, end = today(), start = range ? T.shift(end, 1 - range) : pts[0].date;
   const day = d => Math.round((T.parse(d) - T.parse(start)) / 864e5), span = Math.max(1, day(end));
-  const x = d => l + 6 + day(d) / span * (W - l - r - 12), y = v => t + (1 - v / 10) * (Hh - t - b);
+  const x = d => l + 6 + day(d) / span * (W - l - r - 12), y = v => t + (1 - v / 5) * (Hh - t - b);
   const s = svg('svg', { viewBox: `0 0 ${W} ${Hh}`, height: Hh, role: 'img', 'aria-label': 'Peak pain for each day' });
-  for (const v of [0, 5, 10]) s.append(svg('line', { x1: l, x2: W - r, y1: y(v), y2: y(v), stroke: 'var(--line)' }), svg('text', { x: l - 6, y: y(v) + 4, 'text-anchor': 'end' }, v));
-  let path = '', last = null;
-  for (const d of pts) { path += (last && day(d.date) - day(last) === 1 ? 'L' : 'M') + x(d.date) + ' ' + y(d.pain); last = d.date; }
-  s.append(svg('path', { d: path, fill: 'none', stroke: 'var(--pain)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  for (const d of pts) s.append(svg('circle', { cx: x(d.date), cy: y(d.pain), r: pts.length > 45 ? 3 : 4.5, fill: 'var(--pain)', stroke: 'var(--ground)', 'stroke-width': 1.5 }));
-  if (over) for (const d of ds) if (d.activities.some(a => a.name === over)) s.append(svg('rect', { x: x(d.date) - 3, y: Hh - b + 6, width: 6, height: 12, rx: 2, fill: 'var(--calm)' }));
+  for (const v of [0, 1, 2, 3, 4, 5]) s.append(svg('line', { x1: l, x2: W - r, y1: y(v), y2: y(v), stroke: 'var(--line)' }), svg('text', { x: l - 6, y: y(v) + 4, 'text-anchor': 'end' }, v));
+  const has = d => !over || d.activities.some(a => a.name === over), w = Math.max(2, Math.min(9, (W - l - r - 12) / (span + 1) * 0.6));
+  for (const d of pts) { const h = Math.max(4, y(0) - y(d.pain)); s.append(svg('rect', { x: x(d.date) - w / 2, y: y(0) - h, width: w, height: h, rx: Math.min(3, w / 2), fill: has(d) ? 'var(--bar)' : 'var(--barlow)' })); }
   const sh = d => nice(d, { day: 'numeric', month: 'short' });
   s.append(svg('text', { x: l, y: Hh - 5 }, sh(start)), svg('text', { x: W - r, y: Hh - 5, 'text-anchor': 'end' }, sh(end)));
   const tip = el('div', { className: 'tip', hidden: true });
@@ -290,7 +318,7 @@ const drawChart = ds => {
     tip.style.left = Math.max(0, Math.min(W - 212, x(d.date) - 105)) + 'px';
   };
   s.onpointerleave = () => tip.hidden = true;
-  box.replaceChildren(s, tip);
+  box.replaceChildren(s, tip, ...(over ? [el('p', { className: 'hint', textContent: `Strong bars: days with ${over.toLowerCase()}. Pale bars: days without.` })] : []));
 };
 const chartSize = new ResizeObserver(() => tab === 'trends' && drawChart(chartDays)); chartSize.observe($('#panel'));
 $$('#range button').forEach(b => b.onclick = () => { range = +b.dataset.r; renderTrends(); });
@@ -309,9 +337,9 @@ const sample = () => {
     if (rnd() < 0.3) { add('Rested hand', 60); p -= 1.4; }
     if (rnd() < 0.4) add('Cooking', 30 + rnd() * 30);
     if (rnd() < 0.05) add('Gym', 45);
-    p = Math.round(Math.max(0, Math.min(10, p)));
-    const spots = p < 2 ? [] : Z.filter((_, k) => rnd() < [0.8, 0.4, 0.3, 0.2][k]).map((z, k) => ({ ...H.zones[z], zone: z, level: Math.max(1, p - k), size: 'm' }));
-    out[d] = clean({ activities: a, spots, checks: [['08:10', -2], ['14:20', -1], ['20:05', 0]].map(([at, n]) => ({ at, pain: Math.max(0, p + n) })), signs: p > 5 ? ['Tingling'] : [] }, d);
+    p = Math.round(Math.max(0, Math.min(10, p)) / 2);
+    const spots = p < 1 ? [] : Z.filter((_, k) => rnd() < [0.8, 0.4, 0.3, 0.2][k]).map((z, k) => ({ ...H.zones[z], zone: z, level: Math.max(1, p - k), size: 'm' }));
+    out[d] = clean({ scale: 5, activities: a, spots, checks: [['08:10', -1], ['14:20', 0], ['20:05', 0]].map(([at, n]) => ({ at, pain: Math.max(0, p + n) })), signs: p > 2 ? ['Tingling'] : [] }, d);
   }
   return out;
 };
@@ -404,15 +432,21 @@ $('#restore').onchange = async e => {
 // ---- tabs and start ----
 const show = t => {
   if (demo && (t === 'log' || t === 'reminders')) { demo = null; $('#demobar').hidden = true; }
-  const moved = t !== tab; tab = t;
+  const moved = t !== tab; tab = t; document.body.dataset.tab = t; sel = null;
   $$('#tabs button').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $$('[data-page]').forEach(p => p.hidden = p.dataset.page !== t);
   document.body.classList.toggle('compact', t === 'reminders' || t === 'export');
+  $('#stagetitle').textContent = { reminders: 'Reminders', export: 'Export' }[t] || ''; renderSpotbar();
   ({ log: renderLog, history: renderHistory, trends: renderTrends, reminders: renderReminders, export: renderExport })[t]();
   if (moved) { H.view('palm'); $('main').scrollTop = 0; $('#panel').scrollTop = 0; }
 };
 $$('#tabs button').forEach(b => b.onclick = () => { flush(); show(b.dataset.tab); });
 $$('#views button').forEach(b => b.onclick = () => H.view(b.dataset.view));
+H.onView(v => $$('#views button').forEach(b => press(b, b.dataset.view === v)));
+$$('[data-i]').forEach(b => withIcon(b, b.dataset.i));
+// The app draws behind the system bars, so it tells the page how tall they are.
+window.onInsets = (top, bottom, keyboard) => { document.body.style.setProperty('--top', top + 'px'); document.body.style.setProperty('--bottom', bottom + 'px'); document.body.classList.toggle('typing', keyboard); };
+if (N?.insets) onInsets(...JSON.parse(N.insets()));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return flush();
   if (wasToday !== today()) { if (cur === wasToday) open(today()); wasToday = today(); }

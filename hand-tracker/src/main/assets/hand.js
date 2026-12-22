@@ -99,7 +99,7 @@ window.Hand = (() => {
   const heat = (spots, sum) => {
     const h = new Float32Array(P.length);
     for (const s of spots) {
-      const r = R[s.size] || R.m, w = s.level / 10;
+      const r = R[s.size] || R.m, w = s.level / 5;
       for (let i = 0; i < P.length; i++) {
         const x = P[i][0] - s.p[0], y = P[i][1] - s.p[1], z = P[i][2] - s.p[2], d = x * x + y * y + z * z;
         if (d > r * r || dot(N[i], s.n) < -0.1) continue;
@@ -133,8 +133,8 @@ window.Hand = (() => {
     marks.clear();
     if (!sum) spots.forEach((s, i) => {
       const on = i === sel;
-      const m = new THREE.Mesh(new THREE.RingGeometry(on ? 0.085 : 0, on ? 0.12 : 0.035, 28),
-        new THREE.MeshBasicMaterial({ color: on ? 0x0b2a44 : 0xffffff, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(new THREE.RingGeometry(on ? 0.1 : 0, on ? 0.13 : 0.035, 28),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
       const n = new THREE.Vector3(...s.n);
       m.position.set(...s.p).addScaledVector(n, 0.035);
       m.lookAt(m.position.clone().add(n));
@@ -156,20 +156,23 @@ window.Hand = (() => {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(N.flat(), 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length * 3), 3));
     g.setIndex(idx);
-    mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 }));
+    mesh = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffc9b0), clearcoat: 0.12, clearcoatRoughness: 0.6 }));
     marks = new THREE.Group();
-    scene.add(mesh, marks, new THREE.HemisphereLight(0xffffff, 0x8a9db5, 0.62));
+    scene.add(mesh, marks, new THREE.HemisphereLight(0xfff6f0, 0x4f7a63, 0.55));
     // Lights travel with the camera, so every side is readable.
-    const key = new THREE.DirectionalLight(0xffffff, 0.72); key.position.set(-3, 4, 3);
+    const key = new THREE.DirectionalLight(0xfff4ec, 0.78); key.position.set(-4, 5, 3);
+    // A cool light from behind picks out the edge of the hand.
+    const rim = new THREE.DirectionalLight(0xd8ff9a, 0.9); rim.position.set(6, 2, -11); rim.target.position.set(0, 0, -6); cam.add(rim, rim.target);
     cam.add(key, key.target); key.target.position.set(0, 0, -5); scene.add(cam);
     ctl = new THREE.OrbitControls(cam, ren.domElement);
     Object.assign(ctl, { enablePan: false, minDistance: 3.2, maxDistance: 16, rotateSpeed: 0.8 });
     ctl.addEventListener('change', draw);
+    ctl.addEventListener('start', () => { cancelAnimationFrame(turning); onView(''); });
     let first = true;
     const size = () => {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
-      if (first) { first = false; view('palm'); } draw();
+      if (first) { first = false; place(cam, 'thumb', fit(cam.aspect) * 1.25); view('palm'); } draw();
     };
     new ResizeObserver(size).observe(host); size();
 
@@ -189,7 +192,24 @@ window.Hand = (() => {
     });
     paint(...last);
   };
-  const view = v => { if (!ctl) return; place(cam, v, fit(cam.aspect)); ctl.target.set(0, 0, 0); ctl.update(); draw(); };
+  let turning = 0, onView = () => {};
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const view = (v, quick) => {
+    onView(v); if (!ctl) return;
+    cancelAnimationFrame(turning);
+    const from = new THREE.Spherical().setFromVector3(cam.position), end = cam.clone();
+    place(end, v, fit(cam.aspect));
+    const to = new THREE.Spherical().setFromVector3(end.position), t0 = performance.now();
+    let d = (to.theta - from.theta) % (2 * Math.PI); // take the short way round
+    if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    const step = now => {
+      const t = quick || calm.matches ? 1 : Math.min(1, Math.max(0, now - t0) / 520), k = 1 - (1 - t) ** 3;
+      cam.position.setFromSphericalCoords(from.radius + (to.radius - from.radius) * k, from.phi + (to.phi - from.phi) * k, from.theta + d * k);
+      ctl.target.set(0, 0, 0); ctl.update(); draw();
+      if (t < 1) turning = requestAnimationFrame(step);
+    };
+    step(t0);
+  };
   const face = s => { // turn to show a spot, only when it is hidden
     if (!ctl) return;
     const to = cam.position.clone().normalize();
@@ -210,5 +230,5 @@ window.Hand = (() => {
     paint(...keep);
     return url;
   };
-  return { init, paint, view, face, snap, zone, zones, ready: () => !!ren };
+  return { onView: f => onView = f, init, paint, view, face, snap, zone, zones, ready: () => !!ren };
 })();

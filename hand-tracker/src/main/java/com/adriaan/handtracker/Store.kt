@@ -24,6 +24,15 @@ class Store(context: Context) {
     private fun read(f: AtomicFile): JSONObject? =
         try { JSONObject(String(f.readFully())) } catch (_: Exception) { null }
 
+    /** A day on the 0 to 5 scale. The first version saved 0 to 10, without a scale mark. */
+    private fun readDay(date: String): JSONObject? = read(file(date))?.also { day ->
+        if (day.optInt("scale") != 5) {
+            for ((list, key) in listOf("checks" to "pain", "spots" to "level"))
+                for (x in day.optJSONArray(list).objects()) x.put(key, (x.optInt(key).coerceIn(0, 10) + 1) / 2)
+            day.put("scale", 5)
+        }
+    }
+
     private fun write(f: AtomicFile, json: JSONObject) {
         val out = f.startWrite()
         try {
@@ -35,7 +44,7 @@ class Store(context: Context) {
         }
     }
 
-    fun day(date: String): JSONObject? = synchronized(LOCK) { read(file(date)) }
+    fun day(date: String): JSONObject? = synchronized(LOCK) { readDay(date) }
 
     fun settings(): JSONObject = synchronized(LOCK) { read(settingsFile) ?: JSONObject() }
 
@@ -45,13 +54,13 @@ class Store(context: Context) {
 
     fun loadAll(): String = synchronized(LOCK) {
         val days = JSONObject()
-        for (d in dates()) read(file(d))?.let { days.put(d, it) }
+        for (d in dates()) readDay(d)?.let { days.put(d, it) }
         JSONObject().put("days", days).put("settings", settings()).toString()
     }
 
     /** Returns "" when saved, or the stored day when something else changed it since [expect]. */
     fun save(date: String, json: String, expect: String): String = synchronized(LOCK) {
-        val now = read(file(date))
+        val now = readDay(date)
         if (now != null && now.optString("updated") != expect) return now.toString()
         write(file(date), JSONObject(json))
         ""
@@ -61,7 +70,7 @@ class Store(context: Context) {
 
     private fun change(at: LocalDateTime, edit: (JSONObject) -> Unit) = synchronized(LOCK) {
         val date = at.toLocalDate().toString()
-        val day = read(file(date)) ?: JSONObject().put("date", date)
+        val day = readDay(date) ?: JSONObject().put("date", date).put("scale", 5)
         for (k in listOf("checks", "spots", "activities", "signs")) if (day.optJSONArray(k) == null) day.put(k, JSONArray())
         edit(day)
         day.put("updated", "${System.currentTimeMillis()}-${id()}")

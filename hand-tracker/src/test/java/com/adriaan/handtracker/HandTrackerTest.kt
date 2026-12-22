@@ -38,11 +38,11 @@ class HandTrackerTest {
     private val always = """{"time":"08:30","days":[0,1,2,3,4,5,6],"on":true}"""
 
     @Test fun `second tap within two minutes corrects the reading`() {
-        store.logPain(7, noon)
-        store.logPain(4, noon.plusMinutes(1))
-        store.logPain(6, noon.plusMinutes(30))
+        store.logPain(5, noon)
+        store.logPain(2, noon.plusMinutes(1))
+        store.logPain(3, noon.plusMinutes(30))
         val checks = store.day("2026-03-04")!!.getJSONArray("checks").objects()
-        assertEquals(listOf(4, 6), checks.map { it.getInt("pain") })
+        assertEquals(listOf(2, 3), checks.map { it.getInt("pain") })
         assertEquals("12:30", checks[1].getString("at"))
     }
 
@@ -54,6 +54,14 @@ class HandTrackerTest {
         store.save("2026-03-05", """{"updated":"a","activities":[{"id":"1","name":"Typing","mins":45,"effort":"Medium"}]}""", "")
         store.toggleActivity("Typing", noon.plusDays(1))
         assertTrue("typing" in store.today(noon.plusDays(1)).activities)
+    }
+
+    @Test fun `days on the old ten point scale are halved once`() {
+        store.save("2026-03-04", """{"updated":"a","checks":[{"id":"1","at":"08:00","pain":7},{"id":"2","at":"09:00","pain":0}],"spots":[{"level":10},{"level":1}]}""", "")
+        store.logPain(5, noon)
+        val day = store.day("2026-03-04")!!
+        assertEquals(listOf(4, 0, 5), day.getJSONArray("checks").objects().map { it.getInt("pain") })
+        assertEquals(listOf(5, 1), day.getJSONArray("spots").objects().map { it.getInt("level") })
     }
 
     @Test fun `stale save is refused and hands back the stored day`() {
@@ -117,7 +125,7 @@ class HandTrackerTest {
     @Test fun `buttons log from both layouts`() {
         for ((layout, h) in listOf(R.layout.widget to 210, R.layout.notification to 256)) {
             val v = draw(layout, h, "light")
-            assertTrue(v.findViewById<TextView>(R.id.p10).hasOnClickListeners())
+            assertTrue(v.findViewById<TextView>(R.id.p5).hasOnClickListeners())
             assertEquals("Typing", v.findViewById<TextView>(R.id.a0).text.toString())
         }
     }
@@ -128,7 +136,7 @@ class HandTrackerTest {
 
     /** Also saves a picture to build/pictures for a look by eye. */
     private fun draw(layout: Int, height: Int, name: String): View {
-        tap("pain", "4"); store.save("2000-01-01", "{}", "")
+        tap("pain", "3"); store.save("2000-01-01", "{}", "")
         if ("typing" !in store.today().activities) tap("activity", "Typing")
         val v = QuickLog.views(app, layout).apply(app, FrameLayout(app))
         val d = app.resources.displayMetrics.density

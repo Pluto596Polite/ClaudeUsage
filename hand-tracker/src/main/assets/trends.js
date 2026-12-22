@@ -18,7 +18,7 @@ window.Trends = (() => {
       signal = 'unclear';
       const a = vari(w) / w.length, b = vari(o) / o.length, se = Math.sqrt(a + b);
       const df = se ? (a + b) ** 2 / (a * a / (w.length - 1) + b * b / (o.length - 1)) : 99;
-      if (w.length >= FIRM && o.length >= FIRM && Math.abs(diff) >= 0.5 && Math.abs(diff) > tcrit(df) * se) signal = 'clear';
+      if (w.length >= FIRM && o.length >= FIRM && Math.abs(diff) >= 0.3 && Math.abs(diff) > tcrit(df) * se) signal = 'clear';
     }
     return { diff, signal, n: w.length, m: o.length, with: mean(w), without: mean(o) };
   };
