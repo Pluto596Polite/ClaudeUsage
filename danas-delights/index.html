@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dana's Delights bakery</title>
+<meta name="description" content="Custom cakes, bento boxes, brownies, desserts and gift boxes from Dana's Delights. Browse the menu, design a cake and send your order on WhatsApp.">
+<meta name="theme-color" content="#fbd0db">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23b0134c'/%3E%3Cpath d='M6 24V15q10-7 20 0v9z' fill='%23fff'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23fbd0db'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#fbd0db;--pale:#fde4ea;--rasp:#b0134c;--deep:#8a0c3a;--ink:#3b1420;--soft:#74434f;--leaf:#17695c;--head:Caprasimo,Cooper Black,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}
+h1,h2{font:400 clamp(34px,4.6vw,56px)/1.05 var(--head);text-wrap:balance}
+img{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.band{padding:clamp(44px,6vw,84px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:0;border-radius:99px;background:var(--rasp);color:#fff;font-weight:700;text-decoration:none}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:#fff;color:var(--rasp)}.btn.alt:hover{background:var(--pale)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:10px;z-index:9;background:#fff;padding:10px}
+
+header{position:sticky;top:0;z-index:5;background:#fff}
+header .in{display:flex;align-items:center;gap:28px;min-height:68px;padding:0 max(16px,0px)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:400 23px/1 var(--head);text-decoration:none;white-space:nowrap}
+.logo svg{width:44px;height:34px}
+nav{display:flex;gap:24px}nav a{font-weight:600;text-decoration:none;padding:10px 0}nav a:hover{color:var(--rasp)}
+header .btn{min-height:44px;padding:8px 18px;white-space:nowrap}
+
+/* striped wall, raspberry table */
+.hero{position:relative;background:repeating-linear-gradient(90deg,var(--pink) 0 46px,var(--pale) 46px 92px);padding-block:0}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(#c71d5b,var(--rasp))}
+.hero .in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:3vw;align-items:center}
+.pitch{background:#fff;border-radius:28px;padding:clamp(20px,2.4vw,32px);margin-block:26px;box-shadow:0 10px 0 #8a0c3a26}
+.pitch h1{font-size:clamp(32px,3.4vw,44px);text-wrap:wrap}
+.pitch>p{margin:12px 0 18px;color:var(--soft);font-size:17px}
+#cake{display:block;width:100%;max-height:640px;align-self:end}
+#cake text{font-family:"Kaushan Script",cursive}
+legend,.lab{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.pitch fieldset,.pitch .f{margin-bottom:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:99px;background:var(--pale);font-weight:600}
+.opts input:checked+span{background:var(--ink);color:#fff}
+.opts input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
+.sw span{width:44px;padding:0;background:var(--c);border:1px solid #3b142040}
+.sw input:checked+span{background:var(--c);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.sw{gap:14px}
+.field{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #a9808b;border-radius:12px;background:#fff;color:var(--ink)}
+.add{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.add strong{font:400 26px/1.1 var(--head)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(.86,1.12) rotate(3deg)}}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}
+.top p{color:var(--soft);max-width:46ch;margin-top:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.filters button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--pale);font-weight:600}
+.filters button:hover{background:var(--pink)}
+.filters [aria-pressed=true]{background:var(--ink);color:#fff}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:34px 22px}
+.grid li{display:flex;flex-direction:column}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:var(--pale)}
+.grid h3{font-size:17px;line-height:1.25;margin:14px 0 4px}
+.grid p{font-size:14.5px;line-height:1.4;color:var(--soft);margin-bottom:12px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.buy b{font:400 21px/1.1 var(--head);white-space:nowrap}
+.buy button{min-height:44px;padding:6px 16px;border:0;border-radius:99px;background:var(--pink);font-weight:700}
+.buy button:hover,.buy .has{background:var(--leaf);color:#fff}
+
+.occ{background:var(--pink)}
+.occ .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5vw;align-items:center}
+.occ p{margin:16px 0 0;font-size:17px;max-width:44ch}
+.occ ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.occ button{position:relative;width:100%;padding:0;border:0;background:none;text-align:left;font-weight:700;line-height:1.25}
+.occ img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-bottom:10px;border:6px solid #fff}
+.occ button:hover img{border-color:var(--rasp)}
+.occ span{display:block;text-align:center}
+
+.order{background:var(--rasp);color:#fff}
+.order .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:start}
+.order ol{padding-left:0;list-style:none;margin-top:28px;display:grid;gap:18px}
+.order ol b{display:block;font-size:19px}
+.slip{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(20px,3vw,36px)}
+.slip h3{font:400 26px/1.1 var(--head);margin-bottom:14px}
+#lines{list-style:none}
+#lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #f1cbd5}
+#lines small{display:block;color:var(--soft);font-size:14px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border:0;border-radius:50%;background:var(--pale);font-size:20px;font-weight:700}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.empty{background:var(--pale);border-radius:16px;padding:20px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px;font-weight:700}
+.sum b{font:400 28px/1 var(--head)}
+.note{font-size:14px;color:var(--soft)}
+.slip form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.wide{grid-column:1/-1}
+textarea.field{min-height:84px;resize:vertical}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go .btn{flex:1 1 190px}
+.go .btn[type=submit]{background:var(--leaf)}.go .btn[type=submit]:hover{background:#0e4d43}
+.go .btn.alt{background:var(--pale)}
+footer{background:var(--ink);color:#fff}
+footer .in{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:center}
+footer p{max-width:60ch;color:#f6d5dd}
+footer nav{flex-wrap:wrap}footer nav a:hover{color:var(--pink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:860px){
+ header nav{display:none}
+ .hero .in,.occ .in,.order .in{grid-template-columns:minmax(0,1fr)}
+ .hero{padding-top:20px}
+ .hero .in{gap:0}
+ .hero::after{height:auto;top:min(98vw,400px)}
+ #cake{order:-1;max-height:460px}
+ .pitch{margin-block:14px 32px}
+}
+@media(max-width:480px){
+ .logo{font-size:19px;gap:7px}.logo svg{width:34px}
+ header .btn{padding:8px 14px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}
+ .buy{flex-wrap:wrap}
+ .slip form{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flame{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#menu">Skip to menu</a>
+<header><div class="in">
+  <a class="logo" href="#home"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M15 24Q3 27 1 13q12 0 14 11M29 24q12 3 14-11-12 0-14 11" fill="#17695c"/><circle cx="22" cy="17" r="13" fill="#ee7f9f"/><path d="M12 15a10 10 0 0 1 19-3M31 20a10 10 0 0 1-18 3M17 18a5 5 0 1 1 6 5" fill="none" stroke="#b0134c" stroke-width="2.6" stroke-linecap="round"/></svg>Dana's Delights</a>
+  <nav aria-label="Main"><a href="#home">Design a cake</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a></nav>
+  <a class="btn" href="#order">Your order (<span id="count">0</span>)</a>
+</div></header>
+
+<main>
+<section class="band hero" id="home"><div class="in">
+  <form class="pitch" id="maker">
+    <h1>Custom cakes, made for your day</h1>
+    <p>Try a colour, add a message and see it on the cake. Brownies, cupcakes, desserts and gift boxes are on the menu too.</p>
+    <fieldset><legend>Size</legend><div class="opts" id="sizes"></div></fieldset>
+    <fieldset><legend>Icing colour</legend><div class="opts sw" id="colours"></div></fieldset>
+    <fieldset><legend>On top</legend><div class="opts" id="tops"></div></fieldset>
+    <div class="f"><label class="lab" for="msg">Message on the cake</label><input class="field" id="msg" maxlength="18" value="Happy Birthday" autocomplete="off"></div>
+    <div class="add"><strong id="from"></strong><button class="btn">Add this cake</button></div>
+  </form>
+  <svg id="cake" viewBox="50 0 500 640" role="img" aria-label="Preview of your cake design"></svg>
+</div></section>
+
+<section class="band" id="menu"><div class="in">
+  <div class="top"><div><h2>The menu</h2><p>Prices are a guide. Your final price depends on size, design and details.</p></div></div>
+  <div class="filters" id="filters" role="group" aria-label="Filter the menu"></div>
+  <ul class="grid" id="grid"></ul>
+</div></section>
+
+<section class="band occ" id="occasions"><div class="in">
+  <div><h2>A cake for every big moment</h2><p>Weddings, bridal and baby showers, birthdays, baptisms, confirmations and graduations. Pick yours to add it to your order.</p></div>
+  <ul id="occ"></ul>
+</div></section>
+
+<section class="band order" id="order"><div class="in">
+  <div><h2>Order on WhatsApp</h2>
+    <ol><li><b>Choose your treats</b>Add from the menu, or design your own cake.</li>
+    <li><b>Tell us about the day</b>Give the date, the theme and any special requests.</li>
+    <li><b>Send the message</b>Your order opens in WhatsApp, already written. Nothing is booked until Dana's Delights confirms the price and date with you.</li></ol></div>
+  <div class="slip">
+    <h3>Your order</h3>
+    <ul id="lines"></ul>
+    <div id="total" aria-live="polite"></div>
+    <form id="send">
+      <div><label class="lab" for="name">Your name</label><input class="field" id="name" autocomplete="name" required></div>
+      <div><label class="lab" for="date">Date needed</label><input class="field" id="date" type="date" required></div>
+      <div class="wide"><label class="lab" for="notes">Theme and special requests</label><textarea class="field" id="notes"></textarea></div>
+      <div class="wide go"><button class="btn" type="submit">Send on WhatsApp</button><button class="btn alt" type="button" id="copy">Copy message</button></div>
+      <p class="wide note" id="status" role="status"></p>
+    </form>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <div><div class="logo">Dana's Delights</div><p style="margin-top:10px">Speciality and custom cakes, desserts, brownies, cupcakes, gift boxes, thank you gifts and more.</p></div>
+  <nav aria-label="Footer"><a href="#home">Design a cake</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a><a href="#order">Order</a></nav>
+</div></footer>
+
+<script>
+{
+// ---- EDIT ME -------------------------------------------------------------
+// Bakery WhatsApp number, digits only with country code, e.g. '27XXXXXXXXX'.
+// While empty, WhatsApp opens and asks the customer which chat to send to.
+const WHATSAPP = '';
+// id (= images/<id>.jpg), name, category, price in rand, guide text
+const MENU = [
+ ['wafer','Wafer Paper Cakes','Cakes',850,'Mini cake from R550, standard from R850+'],
+ ['her','Cakes for Her','Cakes',700,'R450–800+ by size and design'],
+ ['him','Cakes for Him','Cakes',700,'R450–800+ by size and design'],
+ ['girls','Cakes for Girls','Cakes',750,'R450–800+ by size and design'],
+ ['boys','Cakes for Boys','Cakes',750,'R450–750+ by size and design'],
+ ['character','Character Cakes','Cakes',750,'R400–800+ by size and design'],
+ ['half','Half Birthday Cakes','Cakes',450,'R400–500 depending on details'],
+ ['tiered','Tiered Cakes','Occasions',2000,'From R1500+ by design and tiers'],
+ ['bridal','Bridal Shower Cakes','Occasions',650,'Varies by size and design'],
+ ['baby','Baby Shower Cakes','Occasions',650,'R450–800+ by size and design'],
+ ['baptism','Baptism, Communion & Confirmation Cakes','Occasions',750,'R450–800 by size and design'],
+ ['grad','Grad Cakes','Occasions',650,'Varies by size and design'],
+ ['bento','Bento Cakes','Bento boxes',250,'12cm cake with minimal toppings'],
+ ['cup2','2 Cupcake Bento Box','Bento boxes',320,'12cm cake + 2 cupcakes, R300–320+'],
+ ['cup5','5 Cupcake Bento Box','Bento boxes',400,'12cm cake + 5 cupcakes, R380–450+'],
+ ['cup8','8 Cupcake Bento Box','Bento boxes',450,'12cm cake + 8 cupcakes, R420–450+'],
+ ['gourmet','Gourmet Brownies','Brownies & desserts',350,'Caramel, Nutella and Lotus Biscoff base, with toppings'],
+ ['mini','Mini Loaded Brownies','Brownies & desserts',15,'Mini chocolate brownies with a variety of toppings'],
+ ['slab','Brownie Slab Cakes','Brownies & desserts',300,'Custom brownie cake'],
+ ['stack','Brownie Stack Cakes','Brownies & desserts',550,'Priced by theme and special requests'],
+ ['dessert','Dessert Cups','Brownies & desserts',25,'R18–35+ depending on size'],
+ ['thanks','Brownie Thank You Gifts','Gifts',200,'Smaller gift of 4 brownies: R80'],
+ ['gift','Gift Boxes','Gifts',500,'Custom boxes, R300–500+'],
+].map(([id,name,cat,price,note])=>({id,name,cat,price,note}));
+// ---------------------------------------------------------------------------
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rand=n=>'R'+String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
+
+/* ---------- cake designer ---------- */
+const SIZES={bento:['Bento, 12cm',250,'R250',[[270,130]]],one:['One tier',450,'From R450',[[330,215]]],tier:['Tiered',1500,'From R1\u00a0500',[[350,170],[250,125],[160,95]]]};
+const COLOURS={Blush:['#f7a8be','#e0809c'],White:['#fffaf7','#ead8d6'],Lilac:['#cdb4e8','#ab8bcd'],'Sky blue':['#9fd3ee','#6fb0d3'],Butter:['#ffdf8a','#eebf52'],Chocolate:['#7a4230','#5a2c1f']};
+const TOPS=['Roses','Berries','Candles'];
+const radios=(name,list,on)=>list.map(([v,l,c])=>`<label><input type="radio" name="${name}" value="${v}" ${v===on?'checked':''} ${c?`aria-label="${v}"`:''}><span ${c?`style="--c:${c}" title="${v}"`:''}>${c?'':l}</span></label>`).join('');
+$('#sizes').innerHTML=radios('size',Object.entries(SIZES).map(([k,v])=>[k,v[0]]),'one');
+$('#colours').innerHTML=radios('colour',Object.entries(COLOURS).map(([k,v])=>[k,k,v[0]]),'Blush');
+$('#tops').innerHTML=radios('top',TOPS.map(t=>[t,t]),'Roses');
+const maker=$('#maker');
+const pick=()=>{const f=new FormData(maker);return{size:f.get('size'),colour:f.get('colour'),top:f.get('top'),msg:$('#msg').value.trim()}};
+
+const leaf=(x,y,r,a)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q${r*.9} ${-r*.7} ${r*2} 0Q${r*.9} ${r*.7} 0 0" fill="#1d7a6b"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q${r*.9} ${r*.7} ${r*2} 0Z" fill="#12564b"/>`;
+const rose=(x,y,r,c,d)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle r="${r*.58}" cx="${r*.52*Math.cos(a/57.3)}" cy="${r*.52*Math.sin(a/57.3)}" fill="${a>0&&a<200?d:c}"/>`).join('')}<circle r="${r*.62}" fill="${c}"/><path d="M${-r*.5} ${r*.05}A${r*.5} ${r*.5} 0 0 1 ${r*.42} ${-r*.26}M${r*.5} ${r*.12}A${r*.5} ${r*.5} 0 0 1 ${-r*.36} ${r*.36}M${-r*.2} ${r*.05}A${r*.22} ${r*.22} 0 1 1 ${r*.05} ${r*.22}" fill="none" stroke="${d}" stroke-width="${r*.12}" stroke-linecap="round"/></g>`;
+const berry=(x,y,r,c,d)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${d}"/><circle cx="${x-r*.12}" cy="${y-r*.12}" r="${r*.84}" fill="${c}"/><circle cx="${x-r*.35}" cy="${y-r*.4}" r="${r*.2}" fill="#fff" opacity=".75"/>`;
+
+function tier(i,yb,w,h,[c,d],drip){
+  const X=300,rx=w/2,ry=w*.115,yt=yb-h,front=x=>ry*Math.sqrt(Math.max(0,1-((x-X)/rx)**2));
+  const body=`M${X-rx} ${yt}V${yb}A${rx} ${ry} 0 0 0 ${X+rx} ${yb}V${yt}Z`;
+  let s=`<clipPath id="k${i}"><path d="${body}"/></clipPath><path d="${body}" fill="${c}"/><g clip-path="url(#k${i})"><path d="M${X+rx*.42} ${yt}Q${X+rx*.6} ${yt+h/2} ${X+rx*.42} ${yb+ry}H${X+rx}V${yt}Z" fill="${d}" opacity=".55"/><rect x="${X-rx+w*.05}" y="${yt}" width="${w*.05}" height="${h+ry}" fill="#fff" opacity=".4"/></g>`;
+  const n=Math.round(w/25),sw=w/n,len=[.12,.24,.15,.3,.1,.2];
+  for(let k=0;k<n;k++){const x=X-rx+sw*(k+.5),y=yt+front(x);s+=`<path d="M${x} ${yt}V${y+len[k%6]*h*.75}" stroke="${drip}" stroke-width="${sw*(k%2?.78:1.02)}" stroke-linecap="round"/>`}
+  s+=`<ellipse cx="${X}" cy="${yt}" rx="${rx+1}" ry="${ry+1}" fill="${drip}"/><ellipse cx="${X-rx*.08}" cy="${yt-ry*.12}" rx="${rx*.84}" ry="${ry*.74}" fill="#fff" opacity=".16"/>`;
+  const m=Math.round(w/19);
+  for(let k=0;k<=m;k++){const t=Math.PI*(k/m),x=X-Math.cos(t)*rx,y=yb+Math.sin(t)*ry;s+=`<circle cx="${x}" cy="${y}" r="11" fill="${d}"/><circle cx="${x-2}" cy="${y-2.5}" r="8.5" fill="${c}"/>`}
+  return s;
+}
+function draw(){
+  const p=pick(),col=COLOURS[p.colour],tiers=SIZES[p.size][3],drip=p.colour==='Chocolate'?'#fbd0db':p.colour==='White'?'#ee7f9f':'#fff6f3';
+  let y=488,s=`<ellipse cx="330" cy="607" rx="190" ry="22" fill="#7a0a33" opacity=".55"/><path d="M262 520Q286 566 224 596Q300 622 376 596Q314 566 338 520Z" fill="#fff"/><path d="M312 520H338Q314 566 376 596Q344 608 318 609Q296 566 312 520Z" fill="#e9cfd6"/><path d="M78 502V514A222 40 0 0 0 522 514V502Z" fill="#e3c1cb"/><ellipse cx="300" cy="502" rx="222" ry="40" fill="#fff"/><ellipse cx="316" cy="508" rx="190" ry="29" fill="#ecd3da"/>`;
+  tiers.forEach(([w,h],i)=>{s+=tier(i,y,w,h,col,drip);y-=h;
+    if(p.top==='Roses'&&i<tiers.length-1){const x=300-tiers[i+1][0]/2+8;s+=leaf(x-8,y+6,16,150)+rose(x,y,23,'#f58aa9','#c93a68')+rose(x+30,y+15,16,'#fff','#e7b9c6')}
+    if(p.top==='Berries'&&i<tiers.length-1){const x=300+tiers[i+1][0]/2;s+=berry(x-16,y+16,12,'#d92b45','#8e1029')+berry(x+4,y+8,14,'#4b4f9b','#2c2e66')+berry(x-38,y+20,11,'#4b4f9b','#2c2e66')}});
+  const w=tiers.at(-1)[0],k=Math.min(1,w/290);
+  s+=`<g transform="translate(300 ${y}) scale(${k})">`;
+  if(p.top==='Roses')s+=leaf(-85,0,30,185)+leaf(80,0,30,-8)+leaf(-30,-50,26,-130)+leaf(40,-48,26,-50)+rose(-62,-6,36,'#fff','#e7b9c6')+rose(62,-6,34,'#ffc2a8','#ee8c73')+rose(2,-28,48,'#f58aa9','#c93a68')+rose(-22,16,20,'#c93a68','#8a0c3a')+rose(30,17,18,'#fff','#e7b9c6');
+  if(p.top==='Berries')s+=leaf(-70,-10,28,200)+leaf(64,-14,28,-20)+leaf(0,-46,24,-90)+[[-66,-8,24,0],[-24,-22,28,1],[24,-24,27,0],[68,-6,23,1],[-44,12,21,1],[0,10,26,0],[44,12,21,0]].map(([a,b,r,z])=>z?berry(a,b,r,'#4b4f9b','#2c2e66'):berry(a,b,r,'#d92b45','#8e1029')).join('');
+  if(p.top==='Candles')s+=[[-76,-4],[-38,8],[0,-10],[38,8],[76,-4]].map(([x,b],i)=>`<rect x="${x-6}" y="${b-78}" width="12" height="80" rx="3" fill="${['#ee7f9f','#17695c','#f2b632'][i%3]}"/><rect x="${x+1}" y="${b-78}" width="5" height="80" fill="#000" opacity=".14"/><path d="M${x} ${b-78}v-8" stroke="#3b1420" stroke-width="2"/><g class="flame"><path d="M${x} ${b-118}q15 20 0 34q-15-14 0-34" fill="#f58a1f"/><path d="M${x} ${b-104}q7 10 0 18q-7-8 0-18" fill="#ffe27a"/></g>`).join('');
+  s+='</g>';
+  const [bw,bh]=tiers[0],by=488-bh*.2,r=bw/2-12,ink=p.colour==='Chocolate'?'#fff':'#3b1420',fs=Math.min(bh*.3,58,bw*1.55/Math.max(p.msg.length,1));
+  s+=`<path id="arc" d="M${300-r} ${by}A${r} ${bw*.115} 0 0 0 ${300+r} ${by}" fill="none"/><text font-size="${fs}" fill="${ink}" text-anchor="middle"><textPath href="#arc" startOffset="50%">${esc(p.msg)}</textPath></text>`;
+  $('#cake').innerHTML=s;const vt=Math.max(0,Math.min(y-130,150));$('#cake').setAttribute('viewBox',`50 ${vt} 500 ${640-vt}`);$('#from').textContent=SIZES[p.size][2];
+}
+maker.addEventListener('input',draw);
+
+/* ---------- order ---------- */
+let cart=[];
+try{const c=JSON.parse(localStorage.getItem('dd-order'));if(Array.isArray(c))cart=c.filter(l=>l&&l.key&&l.name&&l.price>=0&&l.qty>0)}catch{}
+const find=k=>cart.find(l=>l.key===k);
+const addLine=(l)=>{const e=find(l.key);e?e.qty++:cart.push({...l,qty:1});render()};
+const addItem=id=>{const m=MENU.find(m=>m.id===id);addLine({key:id,name:m.name,price:m.price,note:''})};
+maker.addEventListener('submit',e=>{e.preventDefault();const p=pick();
+  const note=[p.colour+' icing',p.top.toLowerCase(),p.msg&&`“${p.msg}”`].filter(Boolean).join(', ');
+  addLine({key:'own|'+p.size+'|'+note,name:'My cake design: '+SIZES[p.size][0],price:SIZES[p.size][1],note});$('#order').scrollIntoView()});
+
+let cat='All';
+const cats=['All',...new Set(MENU.map(m=>m.cat))];
+$('#filters').innerHTML=cats.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+$('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#grid').querySelectorAll('li').forEach(li=>li.hidden=cat!=='All'&&li.dataset.c!==cat)};
+$('#grid').innerHTML=MENU.map(m=>`<li data-c="${esc(m.cat)}"><img src="images/${m.id}.jpg" width="360" height="360" loading="lazy" alt="${esc(m.name)} by Dana's Delights"><h3>${esc(m.name)}</h3><p>${esc(m.note)}</p><div class="buy"><b>${rand(m.price)}</b><button type="button" data-add="${m.id}" data-n="${esc(m.name)}"></button></div></li>`).join('');
+$('#occ').innerHTML=[['tiered','Weddings'],['bridal','Bridal showers'],['baby','Baby showers'],['her','Birthdays'],['baptism','Baptisms'],['grad','Graduations']].map(([id,l])=>`<li><button type="button" data-add="${id}" data-go="1"><img src="images/${id}.jpg" width="360" height="360" loading="lazy" alt=""><span>${l}</span></button></li>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){addItem(b.dataset.add);if(b.dataset.go)$('#order').scrollIntoView()}});
+$('#lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,d=+b.dataset.d;cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);render();const f=$(`#lines [data-i="${i}"][data-d="${d}"]`);f&&f.focus()};
+
+function render(){
+  try{localStorage.setItem('dd-order',JSON.stringify(cart))}catch{}
+  $('#count').textContent=cart.reduce((a,l)=>a+l.qty,0);
+  document.querySelectorAll('.buy button').forEach(b=>{const l=find(b.dataset.add);b.textContent=l?`Added (${l.qty})`:'Add';b.classList.toggle('has',!!l);b.setAttribute('aria-label',(l?`Add another, ${l.qty} in order: `:'Add ')+b.dataset.n)});
+  $('#lines').innerHTML=cart.length?cart.map((l,i)=>`<li><div><strong>${esc(l.name)}</strong><small>${l.note?esc(l.note)+'<br>':''}${rand(l.price)} each</small></div><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="One less ${esc(l.name)}">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="One more ${esc(l.name)}">+</button></div></li>`).join(''):'<li class="empty" style="display:block;border:0">Nothing here yet. <a href="#menu">Browse the menu</a> or <a href="#home">design a cake</a>.</li>';
+  $('#total').innerHTML=cart.length?`<div class="sum"><span>Guide total</span><b>${rand(cart.reduce((a,l)=>a+l.qty*l.price,0))}</b></div><p class="note">The final price is confirmed once your design is agreed.</p>`:'';
+  $('#status').textContent='';
+}
+const now=new Date(),pad=n=>String(n).padStart(2,'0');
+$('#date').min=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const message=()=>{const d=$('#date').value,t=cart.reduce((a,l)=>a+l.qty*l.price,0),n=$('#notes').value.trim();
+  return ["Hi Dana's Delights! I'd like to order:",'',...cart.map(l=>`• ${l.qty} x ${l.name}${l.note?` (${l.note})`:''}: guide price ${rand(l.price*l.qty)}`),'',`Guide total: ${rand(t)}`,`Name: ${$('#name').value.trim()}`,`Date needed: ${d?new Date(d+'T12:00').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}`,n&&`Details: ${n}`].join('\n').trim()};
+const ready=()=>{if(!cart.length){$('#status').textContent='Add at least one item first.';return false}return $('#send').reportValidity()};
+$('#send').addEventListener('submit',e=>{e.preventDefault();if(ready())window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`,'_blank','noopener')});
+$('#copy').onclick=async()=>{if(!ready())return;try{await navigator.clipboard.writeText(message());$('#status').textContent='Message copied. Paste it into WhatsApp.'}catch{$('#status').textContent='Copying is blocked in this browser. Use Send on WhatsApp instead.'}};
+draw();render();
+}
+</script>
+</body>
+</html>
