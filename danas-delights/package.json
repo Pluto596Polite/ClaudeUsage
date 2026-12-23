@@ -1,0 +1,10 @@
+{
+  "name": "danas-delights",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bakery website with online orders, an owner admin page and a cake builder",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

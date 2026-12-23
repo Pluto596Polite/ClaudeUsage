@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dana's Delights bakery</title>
+<meta name="description" content="Custom cakes, bento boxes, brownies, desserts and gift boxes from Dana's Delights. Browse the menu, design a cake or start from a picture, and order online.">
+<meta name="theme-color" content="#fdf6ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23a92b45'/%3E%3Cpath d='M6 24V15q10-7 20 0v9z' fill='%23fff'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23f8e1db'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@500;600&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cream:#fdf6ec;--card:#fffdf9;--rose:#e9b9b4;--blush:#f8e1db;--peach:#f7d6b8;--sage:#a9bda3;--sage2:#dbe5d5;--leaf:#3c5c47;--berry:#a92b45;--deep:#861d34;--ink:#43261f;--soft:#775850;--head:"Playfair Display",Didot,Georgia,serif;--script:Satisfy,"Brush Script MT",cursive;--sh:0 10px 28px #7a3f3a1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0}
+h2{font:500 clamp(32px,4vw,48px)/1.1 var(--head);text-wrap:balance}
+img{display:block;max-width:100%;height:auto}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.band{padding:clamp(40px,5vw,72px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 26px;border:0;border-radius:99px;background:var(--berry);color:#fff;font-weight:800;text-decoration:none}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--card);color:var(--ink)}.btn.alt:hover{background:var(--blush)}
+.btn.sg{background:var(--leaf)}.btn.sg:hover{background:#2a4333}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:10px;z-index:9;background:#fff;padding:10px}
+.wave{display:block;width:100%;height:clamp(34px,6vw,84px);margin-bottom:-1px}
+
+header{position:sticky;top:0;z-index:5;background:var(--cream);padding:0 max(5vw,16px)}
+header .in{display:flex;align-items:center;gap:30px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:400 30px/1 var(--script);text-decoration:none;white-space:nowrap}
+.logo svg{width:44px;height:34px}
+nav{display:flex;gap:26px}nav a{font-weight:700;text-decoration:none;padding:10px 0}nav a:hover{color:var(--berry)}
+header .btn{min-height:44px;padding:8px 18px;white-space:nowrap}
+
+.hero{background:linear-gradient(115deg,#f6dcd5,#e9b9b4 70%,#dfa5a2)}
+.hero .in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:2vw;padding:14px max(5vw,16px) 0;max-width:calc(1200px + 10vw)}
+h1{font:500 clamp(42px,6vw,80px)/1.02 var(--head)}
+h1 small{display:block;font-size:.56em;line-height:1.2}
+.hero p{font-size:18px;max-width:40ch;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero svg.pic{display:block;width:100%;max-height:640px;margin-bottom:-26px;overflow:visible}
+.fl{animation:bob 6s ease-in-out infinite alternate}.fl:nth-child(2n){animation-duration:8s;animation-direction:alternate-reverse}
+@keyframes bob{to{transform:translateY(-14px)}}
+
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:12px}
+.kinds button{border:0;background:none;border-radius:20px;padding:16px 10px;text-align:center;line-height:1.35}
+.kinds button:hover{background:var(--blush)}
+.kinds svg{width:52px;height:52px;margin-bottom:6px}
+.kinds b{display:block;font-size:17px}.kinds span{color:var(--soft);font-size:14.5px}
+.promos{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.promo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;border-radius:28px;overflow:hidden;background:var(--leaf);color:#fff}
+.promo+.promo{background:var(--peach);color:var(--ink)}
+.promo div{padding:28px 10px 28px 28px}
+.promo h3{font:500 clamp(25px,2.6vw,34px)/1.1 var(--head)}
+.promo p{margin:8px 0 18px}
+.promo img{width:100%;height:100%;min-height:230px;object-fit:cover;border-radius:46% 0 0 54%/60% 0 0 40%}
+
+.sub{color:var(--soft);margin-top:10px;max-width:60ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.filters button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--blush);font-weight:700}
+.filters button:hover{background:var(--rose)}
+.filters [aria-pressed=true]{background:var(--leaf);color:#fff}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.grid li{display:flex;flex-direction:column;background:var(--card);border-radius:24px;padding:10px;box-shadow:var(--sh)}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px}
+.grid h3{font:600 18px/1.25 var(--head);margin:14px 6px 4px}
+.grid p{font-size:14.5px;line-height:1.4;color:var(--soft);margin:0 6px 10px}
+.buy{display:flex;align-items:center;justify-content:space-between;margin:auto 4px 4px 6px}
+.buy b{font-size:20px;font-weight:800;white-space:nowrap}
+.buy button{width:44px;height:44px;border:0;border-radius:50%;background:var(--berry);color:#fff;font-weight:800;font-size:18px;line-height:1}
+.buy button:hover{background:var(--deep)}.buy .has{background:var(--leaf)}
+
+.make{background:var(--peach)}
+.mtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 4vw;align-items:center}
+.make .sub{color:var(--ink)}
+#photoZone{border-radius:24px;background:var(--card);box-shadow:var(--sh)}
+#drop{position:relative;display:block;padding:20px 24px 20px 84px;border:2px dashed #c78f6a;border-radius:24px;cursor:pointer;background:no-repeat 22px 50%/42px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23a92b45' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23f8e1db' d='M5 13h9l4-6h12l4 6h9v27H5z'/%3E%3Ccircle cx='24' cy='26' r='8'/%3E%3C/svg%3E")}
+#drop:hover,.over #drop{background-color:var(--blush);border-color:var(--berry)}
+#drop:focus-within{outline:3px solid var(--leaf);outline-offset:3px}
+#drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#drop b{display:block;font-size:18px}#drop span{font-size:14.5px;color:var(--soft)}#drop em{display:block;font-style:normal;font-weight:700;color:var(--deep)}
+#photoBox{display:flex;gap:18px;padding:14px;align-items:center}
+#photoImg{max-width:min(46%,240px);max-height:230px;border-radius:16px;cursor:crosshair}
+#photoSay{font-weight:700;margin-bottom:6px}
+.link{border:0;background:none;padding:10px 0;font-weight:800;color:var(--berry);text-decoration:underline}
+.ready{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:26px 0}
+.ready button{border:0;border-radius:20px;background:#fdf0e2;padding:10px 6px 12px;font-weight:700;font-size:14.5px;line-height:1.25}
+.ready button:hover{background:var(--card)}
+.ready svg{display:block;width:100%;height:120px;pointer-events:none}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3vw;align-items:start}
+.stage{position:sticky;top:84px}
+#cake{display:block;width:100%;height:min(560px,calc(100vh - 170px));transition:opacity .2s}
+#cake [data-tier]{cursor:pointer}.busy #cake{opacity:.35}
+.tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tools button{min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:var(--card);font-weight:700}
+.tools button:hover{background:var(--blush)}.tools button:disabled{opacity:.45;cursor:default}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--blush);border-radius:99px;padding:4px}
+.tabs button{min-height:44px;padding:4px;border:0;border-radius:99px;background:none;font-weight:800}
+.tabs [aria-selected=true]{background:var(--card);box-shadow:0 2px 8px #7a3f3a30}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.opts+.sw{margin-top:14px}
+.ref{font:600 40px/1.2 var(--head);margin:4px 0 12px!important}
+#sent{outline:0}#sent .btn{margin-top:18px;background:var(--blush)}
+.status{font-weight:700;color:var(--deep)}
+.mini{width:84px;height:96px}
+#lines .cakeline{grid-template-columns:84px minmax(0,1fr) auto}
+.btn:disabled{opacity:.6}
+.panel{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,36px);box-shadow:var(--sh)}
+legend,.lab{font-weight:800;padding:0;margin-bottom:8px;display:block}
+.panel fieldset,.f{margin-top:18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:99px;background:var(--blush);font-weight:700}
+.opts input:checked+span{background:var(--leaf);color:#fff}
+.opts input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:3px}
+.sw .own.own span{width:auto;min-width:56px;justify-content:center;padding:0 12px;background:var(--c,conic-gradient(#f3bcbd,#f8dd8c,#a9dcc9,#a4cfe8,#cdb7e0,#f3bcbd));font-size:14px}.sw .own.on span{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--leaf)}
+.sw{gap:12px}.sw span{width:44px;padding:0;background:var(--c);border:1px solid #43261f40}
+.sw input:checked+span{background:var(--c);box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--leaf)}
+.field{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #b08f86;border-radius:14px;background:#fff;color:var(--ink)}
+.add{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px}
+.add strong{font-size:24px}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(.86,1.12) rotate(3deg)}}
+
+.occ .in{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:4vw;align-items:center;background:var(--sage);border-radius:36px;padding:clamp(24px,4vw,52px)}
+.occ p{margin-top:14px;font-size:17px}
+.occ ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.occ button{width:100%;padding:0;border:0;background:none;font-weight:800;line-height:1.25}
+.occ img{width:min(100%,170px);aspect-ratio:1;object-fit:cover;border-radius:50%;margin:0 auto 10px;border:6px solid var(--cream)}
+.occ button:hover img{border-color:var(--berry)}
+
+.order .in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:5vw;align-items:start}
+.order ol{list-style:none;margin-top:26px;display:grid;gap:18px}
+.order ol b{display:block;font:600 21px/1.3 var(--head)}
+.panel h3{font:600 27px/1.1 var(--head);margin-bottom:14px}
+#lines{list-style:none}
+#lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #edd6cd}
+#lines small{display:block;color:var(--soft);font-size:14px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border:0;border-radius:50%;background:var(--blush);font-size:20px;font-weight:800}
+.qty span{min-width:26px;text-align:center;font-weight:800}
+#lines .empty{background:var(--sage2);border-radius:16px;padding:20px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px;font-weight:800}
+.sum b{font-size:28px}
+.note{font-size:14px;color:var(--soft)}
+.order form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.wide{grid-column:1/-1}
+textarea.field{min-height:84px;resize:vertical}
+.go{display:flex}.go .btn{flex:1}
+footer{background:#6d3d3a;color:#fff}
+footer .in{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:center}
+footer p{max-width:56ch;margin-top:10px;color:#fbe6df}footer nav{flex-wrap:wrap}footer nav a:hover{color:var(--peach)}
+
+@media(max-width:860px){
+ header nav{display:none}
+ .hero .in,.mtop,.work,.order .in,.occ .in{grid-template-columns:minmax(0,1fr)}
+ .hero .in{padding-top:26px}.hero svg.pic{max-height:440px}
+ .kinds{grid-template-columns:1fr 1fr}
+ .stage{top:72px;z-index:2;background:var(--peach);margin:0 -16px;padding:4px 16px 8px}#cake{height:min(38vh,340px)}
+ .ready{display:flex;overflow-x:auto;margin:20px -16px;padding:0 16px}.ready button{flex:0 0 124px}
+}
+@media(max-width:700px){.promos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){
+ header{padding:0 16px}header .in{gap:10px}.logo{font-size:25px;gap:7px}.logo svg{width:34px}header .btn{padding:8px 14px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid li{padding:8px;border-radius:20px}
+ .promo div{padding:22px 6px 22px 20px}
+ .order form{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flame,.fl{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#menu">Skip to menu</a>
+<header><div class="in">
+  <a class="logo" href="#home"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M15 24Q3 27 1 13q12 0 14 11M29 24q12 3 14-11-12 0-14 11" fill="#3c5c47"/><circle cx="22" cy="17" r="13" fill="#e59aa0"/><path d="M12 15a10 10 0 0 1 19-3M31 20a10 10 0 0 1-18 3M17 18a5 5 0 1 1 6 5" fill="none" stroke="#a92b45" stroke-width="2.4" stroke-linecap="round"/></svg>Dana's Delights</a>
+  <nav aria-label="Main"><a href="#menu">Menu</a><a href="#design">Design a cake</a><a href="#occasions">Occasions</a></nav>
+  <a class="btn" href="#order">Your order (<span id="count">0</span>)</a>
+</div></header>
+
+<main>
+<section class="hero" id="home">
+  <div class="in">
+    <div><h1><small>Custom cakes,</small>made for<br>your day</h1>
+      <p>Speciality cakes, bento boxes, brownies, desserts and gift boxes from Dana's Delights.</p>
+      <div class="cta"><a class="btn" href="#menu">See the menu</a><a class="btn alt" href="#design">Design a cake</a></div></div>
+    <svg class="pic" id="heroPic" viewBox="0 0 640 640" role="img" aria-label="Illustration of a cream cake with chocolate drip and fresh berries"></svg>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C180 90 330 84 540 48S960 0 1140 26s230 40 300 26V84H0Z" fill="#fdf6ec"/></svg>
+</section>
+
+<section class="band" style="padding-top:20px;padding-bottom:0"><div class="in">
+  <div class="kinds" id="kinds"></div>
+  <div class="promos">
+    <article class="promo"><div><h3>Gourmet brownies</h3><p>Caramel, Nutella and Lotus Biscoff. R350</p><button class="btn alt" type="button" data-add="gourmet" data-go="1">Add to order</button></div><img src="images/gourmet.jpg" width="360" height="360" alt="Box of gourmet brownies"></article>
+    <article class="promo"><div><h3>Bento boxes</h3><p>A 12cm cake, on its own or with cupcakes. From R250</p><button class="btn" type="button" data-cat="Bento boxes">See the boxes</button></div><img src="images/cup2.jpg" width="360" height="360" alt="Bento cake with two cupcakes"></article>
+  </div>
+</div></section>
+
+<section class="band" id="menu"><div class="in">
+  <h2>The menu</h2><p class="sub">Prices are a guide. Your final price depends on size, design and details.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter the menu"></div>
+  <ul class="grid" id="grid"></ul>
+</div></section>
+
+<svg class="wave" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C160 0 330 10 520 44s380 40 560 4 280-30 360-10V84H0Z" fill="#f7d6b8"/></svg>
+<section class="band make" id="design" style="padding-block:20px"><div class="in">
+  <div class="mtop"><div><h2>Design your cake</h2><p class="sub">Start from a picture or a ready-made look, then change every detail.</p></div>
+    <div id="photoZone">
+      <label id="drop"><input type="file" id="file" accept="image/*"><b>Upload a cake picture</b><span>We build a matching cake for you to adjust. The picture may be read by an AI service.</span><em id="dropSay" role="alert"></em></label>
+      <div id="photoBox" hidden><img id="photoImg" alt="Your picture. Tap it to copy a colour."><div><p id="photoSay" role="status"></p><p class="note">Tap the picture to copy a colour to <span id="pickFor"></span>. It is sent with your order.</p><button type="button" class="link" id="photoOff">Remove picture</button></div></div>
+    </div></div>
+  <div id="ready" class="ready" role="group" aria-label="Ready-made looks"></div>
+  <form class="work" id="maker">
+    <div class="stage"><svg id="cake" viewBox="50 0 500 640" role="img"></svg>
+      <div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="redo">Redo</button><button type="button" id="surprise">Surprise me</button></div></div>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Cake options"><button type="button" role="tab" data-tab="size" aria-controls="t-size">Size</button><button type="button" role="tab" data-tab="icing" aria-controls="t-icing">Icing</button><button type="button" role="tab" data-tab="deco" aria-controls="t-deco">Decorate</button><button type="button" role="tab" data-tab="words" aria-controls="t-words">Words</button></div>
+      <div class="tabp" id="t-size" role="tabpanel">
+        <fieldset><legend>Size</legend><div class="opts" id="fSize"></div></fieldset>
+        <fieldset><legend>Shape</legend><div class="opts" id="fShape"></div></fieldset>
+        <fieldset><legend>Cake stand in the preview</legend><div class="opts" id="fStand"></div></fieldset></div>
+      <div class="tabp" id="t-icing" role="tabpanel">
+        <fieldset id="tierPick"><legend>Which tier? You can also tap the cake</legend><div class="opts" id="fTier"></div></fieldset>
+        <fieldset><legend>Icing colour</legend><div class="opts sw" id="cIcing"></div></fieldset>
+        <fieldset><legend>Finish</legend><div class="opts" id="fFinish"></div></fieldset>
+        <fieldset><legend>Drip</legend><div class="opts" id="fDrip"></div><div class="opts sw" id="cDrip"></div></fieldset>
+        <fieldset><legend>Border</legend><div class="opts" id="fBorder"></div><div class="opts sw" id="cBorder"></div></fieldset></div>
+      <div class="tabp" id="t-deco" role="tabpanel">
+        <fieldset><legend>Decorations, pick as many as you like</legend><div class="opts" id="fTops"></div></fieldset>
+        <fieldset id="spreadBox"><legend>Where they go</legend><div class="opts" id="fSpread"></div></fieldset>
+        <fieldset id="flowerBox"><legend>Decoration colour</legend><div class="opts sw" id="cFlower"></div></fieldset></div>
+      <div class="tabp" id="t-words" role="tabpanel">
+        <div class="f"><label class="lab" for="msg">Message on the cake</label><input class="field" id="msg" data-text="msg" maxlength="24" autocomplete="off"></div>
+        <fieldset><legend>Lettering</legend><div class="opts" id="fFont"></div></fieldset>
+        <fieldset><legend>Lettering colour</legend><div class="opts sw" id="cMsg"></div></fieldset>
+        <div class="two"><div class="f"><label class="lab" for="topper">Gold topper</label><input class="field" id="topper" data-text="topper" maxlength="16" placeholder="Mr & Mrs" autocomplete="off"></div>
+        <div class="f"><label class="lab" for="number">Number</label><input class="field" id="number" data-text="number" maxlength="2" inputmode="numeric" pattern="[0-9]*" placeholder="21" autocomplete="off"></div></div></div>
+      <div class="add"><strong id="from"></strong><button class="btn" id="addCake"></button></div>
+      <p class="note">Guide price for the size. Finishes, toppers and details can add to it.</p>
+    </div>
+  </form>
+</div></section>
+<svg class="wave" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true" style="background:#f7d6b8"><path d="M0 34C200 78 380 70 600 40S1010 8 1180 36s200 30 260 16V84H0Z" fill="#fdf6ec"/></svg>
+
+<section class="band occ" id="occasions" style="padding-block:10px"><div class="in">
+  <div><h2>A cake for every big moment</h2><p>Weddings, bridal and baby showers, birthdays, baptisms, confirmations and graduations. Pick one to add it to your order.</p></div>
+  <ul id="occ"></ul>
+</div></section>
+
+<section class="band order" id="order"><div class="in">
+  <div><h2>Place your order</h2>
+    <ol><li><b>Choose your treats</b>Add from the menu, or design your own cake.</li>
+    <li><b>Tell us about the day</b>Give the date, the theme and any special requests.</li>
+    <li><b>Send your order</b>It goes straight to Dana's Delights. Nothing is booked until they confirm the price and date with you.</li></ol></div>
+  <div class="panel">
+    <div id="orderBox"><h3>Your order</h3>
+    <ul id="lines"></ul>
+    <div id="total" aria-live="polite"></div>
+    <form id="send">
+      <div class="wide"><label class="lab" for="name">Your name</label><input class="field" id="name" autocomplete="name" maxlength="80" required></div>
+      <div><label class="lab" for="phone">Phone number</label><input class="field" id="phone" type="tel" autocomplete="tel" maxlength="25" required></div>
+      <div><label class="lab" for="date">Date needed</label><input class="field" id="date" type="date" required></div>
+      <div class="wide"><label class="lab" for="notes">Theme, flavours and special requests</label><textarea class="field" id="notes" maxlength="1500"></textarea></div>
+      <div class="wide go"><button class="btn sg" type="submit">Send order</button></div>
+      <p class="wide note">Your details and pictures are sent to Dana's Delights for this order.</p>
+      <p class="wide status" id="status" role="status"></p>
+    </form></div>
+    <div id="sent" tabindex="-1" hidden><h3>Order sent</h3><p>Your order number is</p><p class="ref" id="ref"></p><p>Dana's Delights will contact you on <span id="sentPhone"></span> to confirm the price and date.</p><button class="btn alt" type="button" id="more">Order something else</button></div>
+  </div>
+</div></section>
+</main>
+
+<svg class="wave" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C120 20 260 60 420 44S700 14 860 40s300 34 580-6V84H0Z" fill="#6d3d3a"/></svg>
+<footer class="band"><div class="in">
+  <div><div class="logo">Dana's Delights</div><p>Speciality and custom cakes, desserts, brownies, cupcakes, gift boxes, thank you gifts and more.</p></div>
+  <nav aria-label="Footer"><a href="#menu">Menu</a><a href="#design">Design a cake</a><a href="#occasions">Occasions</a><a href="#order">Order</a></nav>
+</div></footer>
+
+<script src="menu.js"></script>
+<script src="cake.js"></script>
+<script src="match.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
