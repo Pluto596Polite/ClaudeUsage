@@ -165,14 +165,19 @@ async function admin(req, res, p) {
 }
 
 /* ---------- website files ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const zlib = require('node:zlib'), zipped = new Map();
 function file(req, res, p) {
   if (p === '/') p = '/index.html'; if (p === '/admin' || p === '/admin/') p = '/admin.html';
   const f = path.join(PUBLIC, path.normalize(p)), type = TYPES[path.extname(f)];
   if (!f.startsWith(PUBLIC + path.sep) || !type || !fs.existsSync(f)) throw new Bad(404, 'Page not found.');
-  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': type === 'image/jpeg' ? 'public, max-age=86400' : 'no-cache' });
+  const zip = !type.startsWith('image/') && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  if (zip) { res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Vary', 'Accept-Encoding') }
+  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' });
   if (req.method === 'HEAD') return res.end();
-  fs.createReadStream(f).pipe(res);
+  if (!zip) return fs.createReadStream(f).pipe(res);
+  const t = fs.statSync(f).mtimeMs, old = zipped.get(f); if (old?.t === t) return res.end(old.b);
+  const b = zlib.gzipSync(fs.readFileSync(f)); zipped.set(f, { t, b }); res.end(b);
 }
 
 const server = http.createServer(async (req, res) => {

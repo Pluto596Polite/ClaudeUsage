@@ -4,7 +4,20 @@
   "private": true,
   "description": "Bakery website with online orders, an owner admin page and a cake builder",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node --test" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build": "esbuild src/cake3d.js --bundle --minify --format=iife --outfile=public/cake3d.js --legal-comments=eof",
+    "pictures": "node src/pictures.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
 }

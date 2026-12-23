@@ -1,14 +1,7 @@
 {
 const { MENU, rand, esc } = Shop, $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
-const cake = (d, p, cls = '') => { const r = Cake.draw(d, p); return `<svg class="${cls}" viewBox="${r.box}" aria-hidden="true">${r.svg}</svg>` };
-
-/* ---------- hero ---------- */
-{
-  const { leaf, straw, rasp, blue } = Cake.art;
-  const hero = Cake.draw(Cake.clean({ size: '1', tiers: [{ color: '#fbf0e2', finish: 'combed' }], drip: true, border: 'pearls', tops: ['berries'] }), 'h');
-  $('#heroPic').innerHTML = `<path d="M330 34C450 6 580 60 604 190S560 400 590 480 470 600 330 590 70 600 52 470 96 330 90 220 200 62 330 34Z" fill="#fbeee4"/><path d="M400 60C500 60 590 130 585 230S520 330 560 430" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/><g transform="translate(-22 -30) scale(1.13)">${hero.svg}</g>`
-    + [straw('h', 60, 120, 24, -30), leaf(540, 96, 20, -40), blue('h', 118, 64, 15), rasp('h', 592, 300, 22), leaf(26, 330, 18, 150), blue('h', 560, 130, 12), straw('h', 596, 560, 30, 60), rasp('h', 36, 560, 24), blue('h', 84, 590, 17)].map(f => `<g class="fl">${f}</g>`).join('');
-}
+// a flat drawing shows first; cake3d.js then swaps in the realistic picture
+const cake = (d, p, cls = '') => { const r = Cake.draw(d, p); return `<span class="${cls}" data-cake3d="${esc(JSON.stringify(d))}"><svg viewBox="${r.box}" aria-hidden="true">${r.svg}</svg></span>` };
 
 /* ---------- cake builder ---------- */
 let D = Cake.clean(Cake.DEFAULT), sel = 0, photo = null, editing = null, undo = [], redo = [], lastEdit = 0;
@@ -22,7 +15,7 @@ const READY = [
   ['Sprinkle party', { size: '1', tiers: [T(C.White, 'sprinkles')], drip: true, dripColor: C.Rose, border: 'shells', borderColor: C.Mint, tops: ['candles', 'macarons'], flowerColor: C.Rose, msg: 'Happy Birthday' }],
   ['Midnight gold', { size: '2', shape: 'square', tiers: [T(C.Navy, 'gold'), T(C.Navy)], drip: true, dripColor: C.Gold, border: 'pearls', borderColor: C.Gold, tops: ['balls', 'chocolate'], spread: 'tiers', number: '21', stand: 'gold' }],
 ];
-$('#ready').innerHTML = READY.map(([n, d], i) => `<button type="button" data-ready="${i}">${cake(Cake.clean(d), 'y' + i)}<span>${n}</span></button>`).join('');
+$('#ready').innerHTML = READY.map(([n, d], i) => `<button type="button" data-ready="${i}"><img src="images/look${i}.webp" width="300" height="330" loading="lazy" alt=""><span>${n}</span></button>`).join('');
 
 const choice = (el, name, map) => { $(el).innerHTML = Object.entries(map).map(([k, l]) => `<label><input type="radio" name="${name}" value="${k}"><span>${l}</span></label>`).join('') };
 const swatches = (el, name) => { $(el).innerHTML = Object.entries(C).map(([n, c]) => `<label title="${n}"><input type="radio" name="${name}" value="${c}" aria-label="${n}"><span style="--c:${c}"></span></label>`).join('') + `<label class="own" title="Any colour"><input type="color" name="${name}-own" aria-label="Any other colour"><span>Any</span></label>` };
@@ -40,9 +33,9 @@ function change(fn, quiet) {
   if (undo.length > 60) undo.shift(); redo = []; lastEdit = quiet ? Date.now() : 0; D = next; show();
 }
 const setIcing = (n, c) => { (sel === -1 ? n.tiers : [n.tiers[sel]]).forEach(t => t.color = c) };
-let tierCount = 0;
+let tierCount = 0, view = null;
 function show() {
-  const r = Cake.draw(D, 'd'), svg = $('#cake'); svg.innerHTML = r.svg; svg.setAttribute('viewBox', r.box);
+  const svg = $('#cake'); if (view) view.set(D); else { const r = Cake.draw(D, 'd'); svg.innerHTML = r.svg; svg.setAttribute('viewBox', r.box) }
   const n = D.tiers.length; if (sel >= n) sel = n - 1;
   if (n !== tierCount) { tierCount = n; choice('#fTier', 'tier', Object.fromEntries([...(n > 1 ? [['-1', 'All tiers']] : []), ...D.tiers.map((_, i) => [i, Cake.tierName(i, n)])])); $('#tierPick').hidden = n < 2 }
   const t = D.tiers[Math.max(0, sel)], vals = { shape: D.shape, size: D.size, stand: D.stand, tier: String(sel), finish: t.finish, drip: D.drip ? 'yes' : 'no', border: D.border, spread: D.spread, font: D.font, icing: t.color, dripColor: D.dripColor, borderColor: D.borderColor, flowerColor: D.flowerColor, msgColor: D.msgColor };
@@ -55,7 +48,7 @@ function show() {
   $('#cDrip').hidden = !D.drip; $('#cBorder').hidden = D.border === 'none'; $('#spreadBox').hidden = !D.tops.some(k => k !== 'candles' && k !== 'butterflies'); $('#flowerBox').hidden = !D.tops.some(k => ['roses', 'butterflies', 'macarons'].includes(k));
   $('#from').textContent = (D.size === 'bento' ? '' : 'From ') + rand(Cake.price(D)); $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
   $('#addCake').textContent = editing ? 'Save changes' : 'Add this cake';
-  svg.setAttribute('aria-label', 'Your cake: ' + Cake.describe(D).map(r => r.join(' ')).join('. '));
+  for (const el of [svg, $('#cake3')]) el.setAttribute('aria-label', 'Your cake: ' + Cake.describe(D).map(r => r.join(' ')).join('. '));
   $('#pickFor').textContent = n > 1 ? (sel < 0 ? 'all tiers' : Cake.tierName(sel, n).toLowerCase()) : 'the cake';
 }
 maker.addEventListener('input', e => {
@@ -68,7 +61,13 @@ maker.addEventListener('input', e => {
   if (i.name === 'finish') return change(n => (sel === -1 ? n.tiers : [n.tiers[sel]]).forEach(t => t.finish = v));
   if (i.name) change(n => n[i.name] = i.name === 'drip' ? v === 'yes' : v);
 });
-$('#cake').addEventListener('click', e => { const g = e.target.closest('[data-tier]'); if (g) { sel = +g.dataset.tier; tab('icing'); show() } });
+const pickTier = i => { sel = i; tab('icing'); show() };
+$('#cake').addEventListener('click', e => { const g = e.target.closest('[data-tier]'); if (g) pickTier(+g.dataset.tier) });
+// the 3D cake starts when the builder comes near the screen; without WebGL the drawing above stays
+new IntersectionObserver(async (seen, watch) => {
+  if (!seen.some(x => x.isIntersecting)) return; watch.disconnect(); const c = $('#cake3'); c.hidden = false;
+  try { const v = await Cake3D.viewer(c, { onTier: pickTier }); v.set(D); view = v; $('#cake').style.display = 'none'; $('#spin').hidden = false } catch { c.hidden = true }
+}, { rootMargin: '500px' }).observe(maker);
 const step = (from, to) => { if (!from.length) return; to.push(JSON.stringify(D)); D = Cake.clean(JSON.parse(from.pop())); lastEdit = 0; show() };
 $('#undo').onclick = () => step(undo, redo); $('#redo').onclick = () => step(redo, undo);
 $('#surprise').onclick = () => {
@@ -157,6 +156,7 @@ function render() {
   $('#count').textContent = cart.reduce((a, l) => a + l.qty, 0);
   all('.buy button').forEach(b => { const l = find(b.dataset.add); b.textContent = l ? l.qty : '+'; b.classList.toggle('has', !!l); b.setAttribute('aria-label', (l ? `Add another, ${l.qty} in order: ` : 'Add ') + b.dataset.n) });
   $('#lines').innerHTML = cart.length ? cart.map((l, i) => { const { name, price } = info(l); return `<li class="${l.design ? 'cakeline' : ''}">${l.design ? cake(l.design, 'c' + i, 'mini') : ''}<div><strong>${esc(name)}</strong><small>${l.design ? esc(Cake.describe(l.design).slice(0, 2).map(r => r[1]).join('. ')) + '<br>' : ''}${l.photo ? 'Picture attached<br>' : ''}${l.design ? 'From ' : ''}${rand(price)}${l.design ? '' : ' each'}</small>${l.design ? `<button type="button" class="link" data-i="${i}" data-edit="1">Edit cake</button>` : ''}</div><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="One less ${esc(name)}">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="One more ${esc(name)}">+</button></div></li>` }).join('') : '<li class="empty" style="display:block;border:0">Nothing here yet. <a href="#menu">Browse the menu</a> or <a href="#design">design a cake</a>.</li>';
+  globalThis.Cake3D?.upgrade($('#lines'));
   $('#total').innerHTML = cart.length ? `<div class="sum"><span>Guide total</span><b>${rand(cart.reduce((a, l) => a + l.qty * info(l).price, 0))}</b></div><p class="note">The final price is confirmed once your design is agreed.</p>` : '';
   $('#status').textContent = '';
 }

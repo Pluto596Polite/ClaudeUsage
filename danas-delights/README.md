@@ -31,5 +31,7 @@ It needs a host that runs Node and keeps files between restarts (a "persistent d
 
 ## Change things
 
+- 3D cakes: `src/cake3d.js`, then `npm run build`. Homepage cake pictures are made from it with `npm run pictures` (needs Playwright).
+- The builder needs WebGL, which nearly all phones and computers have. Without it, a flat drawing is shown.
 - Menu and prices: `public/menu.js`. Cake builder sizes and prices: `SIZES` in `public/cake.js`
 - Photos: `public/images/`, same file names

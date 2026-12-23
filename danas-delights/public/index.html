@@ -44,7 +44,7 @@ h1{font:500 clamp(42px,6vw,80px)/1.02 var(--head)}
 h1 small{display:block;font-size:.56em;line-height:1.2}
 .hero p{font-size:18px;max-width:40ch;margin:18px 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero svg.pic{display:block;width:100%;max-height:640px;margin-bottom:-26px;overflow:visible}
+.hero .pic{position:relative;width:100%;max-width:640px;margin:0 auto -26px;background:radial-gradient(closest-side at 50% 52%,#fdf1e8 0 78%,#fdf1e800 79%)}.hero .pic img{display:block;height:auto}.pic .main{width:100%}.pic .fl{position:absolute}
 .fl{animation:bob 6s ease-in-out infinite alternate}.fl:nth-child(2n){animation-duration:8s;animation-direction:alternate-reverse}
 @keyframes bob{to{transform:translateY(-14px)}}
 
@@ -92,11 +92,13 @@ h1 small{display:block;font-size:.56em;line-height:1.2}
 .ready{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:26px 0}
 .ready button{border:0;border-radius:20px;background:#fdf0e2;padding:10px 6px 12px;font-weight:700;font-size:14.5px;line-height:1.25}
 .ready button:hover{background:var(--card)}
-.ready svg{display:block;width:100%;height:120px;pointer-events:none}
+.ready img{display:block;width:100%;height:150px;object-fit:contain;pointer-events:none}
 .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3vw;align-items:start}
 .stage{position:sticky;top:84px}
-#cake{display:block;width:100%;height:min(560px,calc(100vh - 170px));transition:opacity .2s}
-#cake [data-tier]{cursor:pointer}.busy #cake{opacity:.35}
+#cake{display:block;width:100%;height:100%}
+#cake [data-tier]{cursor:pointer}.busy .view{opacity:.35}
+.view{position:relative;height:min(560px,calc(100vh - 170px));transition:opacity .2s}#cake3{position:absolute;inset:0;width:100%;height:100%;border-radius:24px}#cake3:focus-visible{outline:3px solid var(--leaf)}
+#spin{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:13.5px;font-weight:700;color:var(--soft);pointer-events:none;margin:0}
 .tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px}
 .tools button{min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:var(--card);font-weight:700}
 .tools button:hover{background:var(--blush)}.tools button:disabled{opacity:.45;cursor:default}
@@ -108,7 +110,7 @@ h1 small{display:block;font-size:.56em;line-height:1.2}
 .ref{font:600 40px/1.2 var(--head);margin:4px 0 12px!important}
 #sent{outline:0}#sent .btn{margin-top:18px;background:var(--blush)}
 .status{font-weight:700;color:var(--deep)}
-.mini{width:84px;height:96px}
+.mini{display:block;width:84px;height:96px}.mini svg,.mini img{display:block;width:100%;height:100%;object-fit:contain}
 #lines .cakeline{grid-template-columns:84px minmax(0,1fr) auto}
 .btn:disabled{opacity:.6}
 .panel{background:var(--card);border-radius:28px;padding:clamp(20px,3vw,36px);box-shadow:var(--sh)}
@@ -161,9 +163,9 @@ footer p{max-width:56ch;margin-top:10px;color:#fbe6df}footer nav{flex-wrap:wrap}
 @media(max-width:860px){
  header nav{display:none}
  .hero .in,.mtop,.work,.order .in,.occ .in{grid-template-columns:minmax(0,1fr)}
- .hero .in{padding-top:26px}.hero svg.pic{max-height:440px}
+ .hero .in{padding-top:26px}.hero .pic{max-width:430px}
  .kinds{grid-template-columns:1fr 1fr}
- .stage{top:72px;z-index:2;background:var(--peach);margin:0 -16px;padding:4px 16px 8px}#cake{height:min(38vh,340px)}
+ .stage{top:72px;z-index:2;background:var(--peach);margin:0 -16px;padding:4px 16px 8px}.view{height:min(40vh,350px)}
  .ready{display:flex;overflow-x:auto;margin:20px -16px;padding:0 16px}.ready button{flex:0 0 124px}
 }
 @media(max-width:700px){.promos{grid-template-columns:minmax(0,1fr)}}
@@ -190,7 +192,8 @@ footer p{max-width:56ch;margin-top:10px;color:#fbe6df}footer nav{flex-wrap:wrap}
     <div><h1><small>Custom cakes,</small>made for<br>your day</h1>
       <p>Speciality cakes, bento boxes, brownies, desserts and gift boxes from Dana's Delights.</p>
       <div class="cta"><a class="btn" href="#menu">See the menu</a><a class="btn alt" href="#design">Design a cake</a></div></div>
-    <svg class="pic" id="heroPic" viewBox="0 0 640 640" role="img" aria-label="Illustration of a cream cake with chocolate drip and fresh berries"></svg>
+    <div class="pic" id="heroPic"><img class="main" src="images/hero.webp" width="1100" height="1100" alt="Cream cake with chocolate drip and fresh berries">
+      <img class="fl" src="images/float-strawberry.webp" style="left:3%;top:12%;width:13%" alt=""><img class="fl" src="images/float-raspberry.webp" style="right:3%;top:42%;width:11%" alt=""><img class="fl" src="images/float-blueberry.webp" style="right:12%;top:12%;width:9%" alt=""><img class="fl" src="images/float-macaron.webp" style="left:0;bottom:24%;width:13%" alt=""></div>
   </div>
   <svg class="wave" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C180 90 330 84 540 48S960 0 1140 26s230 40 300 26V84H0Z" fill="#fdf6ec"/></svg>
 </section>
@@ -218,7 +221,7 @@ footer p{max-width:56ch;margin-top:10px;color:#fbe6df}footer nav{flex-wrap:wrap}
     </div></div>
   <div id="ready" class="ready" role="group" aria-label="Ready-made looks"></div>
   <form class="work" id="maker">
-    <div class="stage"><svg id="cake" viewBox="50 0 500 640" role="img"></svg>
+    <div class="stage"><div class="view"><svg id="cake" viewBox="50 0 500 640" role="img"></svg><canvas id="cake3" role="img" tabindex="0" hidden></canvas><p id="spin" hidden>Drag to turn. Tap a tier to change it.</p></div>
       <div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="redo">Redo</button><button type="button" id="surprise">Surprise me</button></div></div>
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="Cake options"><button type="button" role="tab" data-tab="size" aria-controls="t-size">Size</button><button type="button" role="tab" data-tab="icing" aria-controls="t-icing">Icing</button><button type="button" role="tab" data-tab="deco" aria-controls="t-deco">Decorate</button><button type="button" role="tab" data-tab="words" aria-controls="t-words">Words</button></div>
@@ -285,6 +288,7 @@ footer p{max-width:56ch;margin-top:10px;color:#fbe6df}footer nav{flex-wrap:wrap}
 
 <script src="menu.js"></script>
 <script src="cake.js"></script>
+<script src="cake3d.js"></script>
 <script src="match.js"></script>
 <script src="app.js"></script>
 </body>

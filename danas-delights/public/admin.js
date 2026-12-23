@@ -55,10 +55,11 @@ function detail(say = '') {
   <div><label for="quote">Final price in rand</label><input class="field" id="quote" inputmode="decimal" value="${o.quote ?? ''}" placeholder="${o.total}"></div>
   <div class="w"><label for="on">Private notes</label><textarea class="field" id="on" rows="3" maxlength="3000">${esc(o.ownerNotes)}</textarea></div>
   <div class="w"><button class="btn go">Save</button> <button type="button" class="btn bad" id="del">Delete order</button></div></form><p id="msg" role="status">${esc(say)}</p>`;
+  globalThis.Cake3D?.upgrade($('#detail'));
 }
 function cakeBox(l, i) {
   const d = Cake.clean(l.design), r = Cake.draw(d, 'a' + i);
-  return `<div class="cakebox"><div><svg viewBox="${r.box}" role="img" aria-label="The cake the customer designed">${r.svg}</svg>${l.photo ? `<a href="/api/admin/photos/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener"><img src="/api/admin/photos/${encodeURIComponent(l.photo)}" alt="Customer's picture"></a>` : ''}</div><dl>${Cake.describe(d).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>`;
+  return `<div class="cakebox"><div><span class="c3" data-cake3d="${esc(JSON.stringify(d))}" data-alt="The cake the customer designed"><svg viewBox="${r.box}" role="img" aria-label="The cake the customer designed">${r.svg}</svg></span>${l.photo ? `<a href="/api/admin/photos/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener"><img src="/api/admin/photos/${encodeURIComponent(l.photo)}" alt="Customer's picture"></a>` : ''}</div><dl>${Cake.describe(d).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>`;
 }
 async function patch(data) {
   try { const o = await api('orders/' + cur, 'PATCH', data); orders = orders.map(x => x.id === o.id ? o : x); const typed = ['#quote', '#on'].map(k => [k, $(k)?.value]); list(); detail('Saved.');
